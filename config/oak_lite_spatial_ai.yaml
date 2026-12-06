@@ -1,0 +1,23 @@
+/oak:
+  ros__parameters:
+    camera:
+      i_pipeline_type: RGBD
+      i_nn_type: spatial
+      i_enable_imu: false
+      i_enable_ir: false
+      i_get_base_device_timestamp: false
+      i_update_ros_base_time_on_ros_msg: true
+    rgb:
+      i_fps: 30.0
+      i_resolution: '1080P'
+      i_publish_topic: true
+      i_low_bandwidth: true
+      i_low_bandwidth_quality: 85
+    stereo:
+      i_align_depth: true
+      i_subpixel: false
+      i_lr_check: true
+    nn:
+      # Built-in configs in depthai_ros_driver/config/nn/:
+      # Use 'depthai_ros_driver/yolo' (YOLOv6/v8) or 'depthai_ros_driver/mobilenet'
+      i_nn_config_path: depthai_ros_driver/yolo

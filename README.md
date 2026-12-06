@@ -22,6 +22,8 @@ The document describes a standalone sensor (Camera and Radar) logging setup for 
   - [Phase 4: Re-Extracting .mcap from .mf4 in the Cloud/Workstation](#phase-4-re-extracting-mcap-from-mf4-in-the-cloudworkstation)
 - [6. Data logging process](#6-data-logging-process)
 - [7. How to run on the Raspberry Pi 5](#7-how-to-run-on-the-raspberry-pi-5)
+- [8. Live Onboard 3D Object Detection](#8-live-onboard-3d-object-detection)
+- [9. Offline Radar with Camera Projection Script](#9-offline-radar-with-camera-projection-script)
 
 
 ## 1. Directory structure
@@ -31,7 +33,8 @@ DataLogging-VehicleSensor/
 ├── data_storage.md               # AWS S3 lifecycle and Pi sync guide
 ├── LICENSE                       # MIT License
 ├── config/
-│   ├── oak_lite_sync.yaml        # OAK-D Lite and host-clock sync parameters
+│   ├── oak_lite_sync.yaml        # OAK-D Lite (camera) and host-clock sync parameters
+│   ├── oak_lite_spatial_ai.yaml  # OAK-D Lite spatial AI config (additional, Not recommended)
 │   └── pipeline.env              # Shared Wi-Fi SSID, AWS S3 bucket, NVMe paths, and shutdown settings
 ├── launch/
 │   └── logger.launch.py          # Unified ROS 2 launch file
@@ -39,7 +42,8 @@ DataLogging-VehicleSensor/
 │   ├── mcap_mf4_converter.py     # Bidirectional ROS 2 .mcap / ASAM MDF 4.10 converter
 │   ├── sync_to_s3.sh             # S3 conversion and upload script
 │   ├── idle_shutdown.sh          # Safe auto-shutdown watchdog script
-│   └── install.sh                # One-command setup script for dependencies, NVMe folders, and systemd units
+│   ├── install.sh                # One-command setup script for dependencies, NVMe folders, and systemd units
+│   └── fuse_radar_camera.py      # Radar-camera projection script (additional and offline)
 └── systemd/
     ├── sensor-logger.service     # Auto-starts logger on boot
     ├── vehicle-s3-sync.*         # Timer and service units for S3 sync
@@ -244,3 +248,47 @@ Update [`/home/pi/DataLogging-VehicleSensor/config/pipeline.env`](config\pipelin
 ```
 systemctl status sensor-logger.service vehicle-s3-sync.timer idle-shutdown.timer
 ```
+
+## 8. Live Onboard 3D Object Detection
+When you switch ```i_pipeline_type``` to ```RGBD``` and ``i_nn_type`` to ```spatial``` in Luxonis DepthAI ROS Driver, the OAK-D Lite runs YOLO on its Myriad X VPU and publishes 3D object detections on ```/oak/nn/spatial_detections``` (```vision_msgs/msg/Detection3DArray```)
+
+Note that the relevant config file is [config/oak_lite_spatial_ai.yaml](config/oak_lite_spatial_ai.yaml)
+
+How to Run & Inspect the Live Object List
+```bash
+# Launch camera with spatial AI enabled
+ros2 launch depthai_ros_driver camera.launch.py \
+  camera_model:=OAK-D-LITE \
+  params_file:=/home/pi/DataLogging-VehicleSensor/config/oak_lite_spatial_ai.yaml \
+  use_rviz:=false
+
+# View live detected objects (class ID, confidence, and 3D X/Y/Z position in meters)
+ros2 topic echo /oak/nn/spatial_detections
+```
+
+(Note: Keep original [```config/oak_lite_sync.yaml```](config/oak_lite_sync.yaml) for regular driving logs—stereo depth + onboard YOLO consumes extra USB bandwidth and limits range to ~10 m, whereas offline fusion gives you full 100 m radar range).
+
+## 9. Offline Radar with Camera Projection Script
+[```fuse_radar_camera.py```](scripts/fuse_radar_camera.py) reads the Radar_AWR1843, Camera_Forward_OAKD, and TF_Static channel groups directly from any ```.mf4``` file created by [```scripts/mcap_mf4_converter.py```](scripts/mcap_mf4_converter.py), aligns timestamps, transforms 3D radar coordinates into the OAK-D optical frame, and projects them onto the video frames.
+
+### 1. Install Workstation Dependencies
+```bash
+pip install ultralytics asammdf numpy opencv-python scipy
+```
+### 2. How to Run It on Your Workstation
+```bash
+python3 scripts/fuse_radar_camera.py drive_20261206_0_0.mf4 fused_yolo.mp4 --csv detected_objects.csv
+```
+### 3. What you get
+
+1. Outlier-Resistant Fusion: Taking the median of all radar returns inside each bounding box (np.median) filters out stray reflections from road signs or guardrails seen through a car's rear window.
+2. Color-Coded Overlays
+	1. Yellow dots: Radar points successfully matched to a detected vehicle or pedestrian.
+	2. Gray dots: Unassociated background radar returns (barriers, trees, walls).
+	3. Red bounding boxes (vel < -0.5 m/s): Closing-in targets; Green boxes: Moving with traffic or stationary; Blue boxes: Visual detection beyond radar angle/range.
+3. Structured Object Table (--csv): Exports a timestamped object list with class, confidence, x_dist_m, y_lat_m, and doppler_vel_mps ready for ADAS analytics or plotting.
+
+### 4. Recommendation
+1. On the Road (```config/oak_lite_sync.yaml```): Keeps the OAK-D Lite focused purely on capturing clean 1080p / 30 FPS MJPEG video tightly synced to your chrony GPS clock, without wasting USB bandwidth or overheating the camera VPU on limited edge AI.
+2. Offline on Your Workstation (```scripts/fuse_radar_camera.py```): Runs a far more accurate YOLOv8 model on your recorded .mf4 frames and fuses those detections with your TI AWR1843BOOST radar's full 100m+ range and Doppler velocity.
+
