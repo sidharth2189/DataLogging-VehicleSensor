@@ -183,9 +183,9 @@ sudo systemctl enable --now vehicle-s3-sync.timer
 * **Check remaining local queue:** `ls -lh /mnt/nvme/upload_queue/`
 
 ### Logger auto start and shutdown
-1. The systemd auto-start service for  [logger launch](logger.launch.py) so sensor recording starts automatically when the ignition key is turned on.
+1. The systemd auto-start service for  [logger launch](launch/logger.launch.py) so sensor recording starts automatically when the ignition key is turned on.
 
-[Auto-Start](sensor-logger.service) systemd Service for [logger launch](logger.launch.py)
+[Auto-Start](systemd/sensor-logger.service) systemd Service for [logger launch](launch/logger.launch.py)
 This service launches camera, radar, static TF, and ```.mcap``` recorder automatically on boot when the ignition key is turned on. It uses ```SIGINT``` on stop so ```ros2 bag record``` cleanly closes and indexes the active ```.mcap``` file before shutdown.
 
 Create ```/etc/systemd/system/sensor-logger.service```
@@ -205,7 +205,7 @@ Because your pass-through power bank keeps the Raspberry Pi 5 running after you 
     • The Pi has been booted for at least 5 minutes (so it never shuts down while you are pulling out of your driveway).
     • The Pi is connected to your Home Wi-Fi.
     • Both ```/mnt/nvme/staging/``` (```.mcap```) and ```/mnt/nvme/upload_queue/``` (```.mf4```) are completely empty, and no S3 upload is currently running.
-When all conditions are met, it stops [```sensor-logger.service```](sensor-logger.service) cleanly (closing the final ```.mcap```), runs one last conversion + S3 upload pass for that final partial chunk, and powers off the Pi so your power bank goes to sleep.
+When all conditions are met, it stops [```sensor-logger.service```](systemd/sensor-logger.service) cleanly (closing the final ```.mcap```), runs one last conversion + S3 upload pass for that final partial chunk, and powers off the Pi so your power bank goes to sleep.
 
 Step A: Allow Passwordless Stop & Shutdown for User ```pi```
 ```
