@@ -210,3 +210,6 @@ When vehicle is parked at a Wi-Fi/Uploading station:
 
 ### Phase 4: Re-Extracting ```.mcap``` from ```.mf4``` in the Cloud/Workstation
 Because ```.mf4``` preserves the exact ```timestamp_ns, channel names, radar point arrays,``` and compressed camera frame payloads, anytime one needs an ```.mcap``` for Foxglove Studio or ROS 2 playback, run a simple Python script using ```asammdf + mcap (McapWriter)``` that reads the ```Radar_AWR1843``` and ```Camera_Forward_OAKD``` channel groups from the ```.mf4``` and writes them back out as ```sensor_msgs/PointCloud2``` and ```sensor_msgs/CompressedImage``` messages with identical timestamps.
+
+## 5. Data logging process
+For regular data logging, refer [data storage](data_storage.md)
