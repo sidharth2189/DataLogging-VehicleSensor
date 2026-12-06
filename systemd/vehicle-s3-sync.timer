@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Vehicle S3 Sync every 2 minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+Unit=vehicle-s3-sync.service
+
+[Install]
+WantedBy=timers.target

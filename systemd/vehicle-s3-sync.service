@@ -1,0 +1,9 @@
+[Unit]
+Description=Convert MCAP to MF4 and upload to AWS S3 on Home Wi-Fi
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/home/pi/DataLogging-VehicleSensor
+ExecStart=/home/pi/DataLogging-VehicleSensor/scripts/sync_to_s3.sh

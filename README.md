@@ -124,7 +124,7 @@ In the official Luxonis DepthAI ROS Driver, two critical parameters ensure tight
 • ```i_update_ros_base_time_on_ros_msg```: true — Re-syncs the camera’s base offset whenever chrony steps or slews the Pi’s clock.
 • ```i_pipeline_type```: RGB — Disables stereo depth & onboard MobileNet AI to save USB bandwidth and prevent frame drops on the Pi 5
 
-##### 1. Camera Sync Parameters [```/home/pi/oak_lite_sync.yaml```](config/oak_lite_sync.yaml)
+##### 1. Camera Sync Parameters [```config/oak_lite_sync.yaml```](config/oak_lite_sync.yaml)
 (Setting ```i_low_bandwidth```: true uses the OAK-D Lite’s hardware MJPEG encoder, publishing directly to ```/oak/rgb/image_raw/compressed``` without taxing the Pi 5 CPU).
 
 ##### 2. Verified Camera Launch Command
