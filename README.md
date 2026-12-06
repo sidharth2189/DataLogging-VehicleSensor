@@ -97,8 +97,7 @@ makestep 1.0 3
 ```
 
 3. Verify Lock Status (run before every drive)
-```
-# bash
+```bash
 chronyc sources -v
 ```
 
@@ -107,15 +106,13 @@ chronyc sources -v
 #### 1. Radar (```ti_mmwave_rospkg```): Stamps every incoming 3D radar scan (```sensor_msgs/PointCloud2```) with the exact chrony-disciplined ROS 2 system timestamp upon USB arrival (~15 Hz).
 Radar Launch Command (```ti_mmwave_rospkg```)
 ##### 1. Grant Serial Port Permissions (or add a persistent ```udev``` rule)
-```
-# bash
+```bash
 sudo chmod 666 /dev/ttyACM0 /dev/ttyACM1
 ```
 (On the AWR1843BOOST, ```ttyACM0``` is the CLI configuration port and ```ttyACM1``` is the high-speed data port).
 
 ##### 2. Verified Radar Launch Command (3D Point Cloud without RViz GUI)
-```
-# bash
+```bash
 ros2 launch ti_mmwave_rospkg 1843_multi_3d_0.launch.py rviz:=false
 ```
 This configures the AWR1843BOOST with 3D elevation + Doppler velocity and stamps every ```sensor_msgs/PointCloud2``` message on ```/ti_mmwave/radar_scan``` using the Pi’s ```chrony```-locked ROS clock.
@@ -131,8 +128,7 @@ In the official Luxonis DepthAI ROS Driver, two critical parameters ensure tight
 (Setting ```i_low_bandwidth```: true uses the OAK-D Lite’s hardware MJPEG encoder, publishing directly to ```/oak/rgb/image_raw/compressed``` without taxing the Pi 5 CPU).
 
 ##### 2. Verified Camera Launch Command
-```
-# bash
+```bash
 ros2 launch depthai_ros_driver camera.launch.py \
   camera_model:=OAK-D-LITE \
   params_file:=/home/pi/DataLogging-VehicleSensor/config/oak_lite_sync.yaml \
@@ -150,8 +146,7 @@ ros2 topic echo /ti_mmwave/radar_scan/header --once
 (Both ```sec``` and ```nanosec``` fields should match current UTC epoch time within ```milliseconds```).
 
 Then start the 5-minute rolling MCAP recorder onto your NVMe SSD.
-```
-# bash
+```bash
 ros2 bag record \
   --storage mcap \
   --storage-preset-profile zstd_fast \
@@ -169,16 +164,14 @@ Note:
 ```ros2 launch /home/pi/DataLogging-VehicleSensor/launch/logger.launch.py```
 
 2. The Python ```mcap → mf4``` converter script [```mcap_mf4_converter.py```](scripts\mcap_mf4_converter.py) is tailored to these exact two topic schemas (```/ti_mmwave/radar_scan``` and ```/oak/rgb/image_raw/compressed```). Install Dependencies on Pi 5 & Workstation using following command.
-```
-# bash
+```bash
 pip install asammdf mcap mcap-ros2-support numpy
 ```
 
 3. Usage example of the above.
   
   Convert a recorded 5-minute chunk to ```.mf4``` (for AWS S3 upload)
-  ```
-  # bash
+  ```bash
   python3 /home/pi/DataLogging-VehicleSensor/scripts/mcap_mf4_converter.py to_mf4 \
     /mnt/nvme/staging/drive_20261206_0/drive_20261206_0_0.mcap \
     /mnt/nvme/upload_queue/drive_20261206_0_0.mf4
@@ -216,7 +209,7 @@ For regular data logging and automated AWS S3 Wi-Fi offloading, refer [```data s
 
 1. Clone the repository and execute the installer
 ```
-git clone https://github.com /home/pi/DataLogging-VehicleSensor
+git clone https://github.com/sidharth2189/DataLogging-VehicleSensor /home/pi/DataLogging-VehicleSensor
 chmod +x /home/pi/DataLogging-VehicleSensor/scripts/install.sh
 /home/pi/DataLogging-VehicleSensor/scripts/install.sh
 ```
