@@ -271,6 +271,24 @@ ros2 topic echo /oak/nn/spatial_detections
 ## 9. Offline Radar with Camera Projection Script
 [```fuse_radar_camera.py```](scripts/fuse_radar_camera.py) reads the Radar_AWR1843, Camera_Forward_OAKD, and TF_Static channel groups directly from any ```.mf4``` file created by [```scripts/mcap_mf4_converter.py```](scripts/mcap_mf4_converter.py), aligns timestamps, transforms 3D radar coordinates into the OAK-D optical frame, and projects them onto the video frames.
 
+Note: 
+1. You do not even need a printed checkerboard—every Luxonis OAK-D Lite is factory-calibrated, with its exact intrinsic matrix (fx, fy, cx, cy) and lens distortion coefficients stored inside its onboard EEPROM. You can extract those exact values.
+
+2. While camera node (```logger.launch.py``` or ```sensor-logger.service```) is running, ```depthai_ros_driver``` automatically reads the EEPROM and publishes the matrix on ```/oak/rgb/camera_info```
+```bash
+ros2 topic echo /oak/rgb/camera_info --once
+```
+Look at the ```k```: field in the output (9 numbers in row-major order
+```k: [fx, 0.0, cx, 0.0, fy, cy, 0.0, 0.0, 1.0]```
+Map indices ```[0], [4], [2], [5]``` directly into K_OAKD_1080P
+```python
+K_OAKD_1080P = np.array([
+    [k[0],  0.0, k[2]],
+    [ 0.0, k[4], k[5]],
+    [ 0.0,  0.0,  1.0],
+], dtype=np.float64)
+```
+
 ### 1. Install Workstation Dependencies
 ```bash
 pip install ultralytics asammdf numpy opencv-python scipy
@@ -280,7 +298,6 @@ pip install ultralytics asammdf numpy opencv-python scipy
 python3 scripts/fuse_radar_camera.py drive_20261206_0_0.mf4 fused_yolo.mp4 --csv detected_objects.csv
 ```
 ### 3. What you get
-
 1. Outlier-Resistant Fusion: Taking the median of all radar returns inside each bounding box (np.median) filters out stray reflections from road signs or guardrails seen through a car's rear window.
 2. Color-Coded Overlays
 	1. Yellow dots: Radar points successfully matched to a detected vehicle or pedestrian.
