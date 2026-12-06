@@ -202,8 +202,8 @@ As each 5-minute `.mcap` chunk closes, `scripts/mcap_mf4_converter.py` (`mcap-ro
 
 ### Phase 3: Station Upload to AWS S3 (ap-south-1 Mumbai)
 When vehicle is parked at a Wi-Fi/Uploading station:
-#### 1. A systemd service detects Wi-Fi connectivity and runs ```aws s3 mv /mnt/nvme/upload_queue/ s3://vehicle-logs/ --recursive``` (using multipart upload with automatic resume).
-#### 2. Once S3 verifies checksum integrity, the local ```.mf4``` is deleted from the NVMe SSD.
+1. A systemd service detects Wi-Fi connectivity and runs ```aws s3 mv /mnt/nvme/upload_queue/ s3://vehicle-logs/ --recursive``` (using multipart upload with automatic resume).
+2. Once S3 verifies checksum integrity, the local ```.mf4``` is deleted from the NVMe SSD.
 
 ### Phase 4: Re-Extracting ```.mcap``` from ```.mf4``` in the Cloud/Workstation
 Because ```.mf4``` preserves the exact ```ROS timestamps, radar point arrays,``` and ```compressed MJPEG frames```, anytime one needs an ```.mcap``` for Foxglove Studio or ROS 2 playback, run a simple Python script using ```asammdf + mcap (McapWriter)``` that reads the ```Radar_AWR1843``` and ```Camera_Forward_OAKD``` channel groups from the ```.mf4``` and writes them back out as ```sensor_msgs/PointCloud2``` and ```sensor_msgs/CompressedImage``` messages with identical timestamps.
