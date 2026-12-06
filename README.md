@@ -170,7 +170,7 @@ ros2 bag record \
   --storage-preset-profile zstd_fast \
   --max-bag-duration 300 \
   --max-bag-size 1000000000 \
-  -o /mnt/nvme/staging/alto_drive_$(date +%Y%m%d_%H%M%S) \
+  -o /mnt/nvme/staging/drive_$(date +%Y%m%d_%H%M%S) \
   /ti_mmwave/radar_scan \
   /oak/rgb/image_raw/compressed \
   /tf_static
@@ -210,7 +210,7 @@ While driving, ROS 2 records both channels into 5-minute .mcap chunks (~700 MB e
 # bash
 ros2 bag record -s mcap \
   --max-bag-duration 300 \
-  -o /mnt/nvme/staging/alto_drive \
+  -o /mnt/nvme/staging/drive \
   /ti_mmwave/radar_scan \
   /oak/rgb/image_raw/compressed
 ```
@@ -224,7 +224,7 @@ As each 5-minute .mcap chunk closes, a local Python script (```mcap-ros2-support
 
 ### Phase 3: Station Upload to AWS S3 (ap-south-1 Mumbai)
 When vehicle is parked at a Wi-Fi/Uploading station:
-#### 1. A systemd service detects Wi-Fi connectivity and runs ```aws s3 mv /mnt/nvme/upload_queue/ s3://alto-adas-logs/ --recursive``` (using multipart upload with automatic resume).
+#### 1. A systemd service detects Wi-Fi connectivity and runs ```aws s3 mv /mnt/nvme/upload_queue/ s3://adas-logs/ --recursive``` (using multipart upload with automatic resume).
 #### 2. Once S3 verifies checksum integrity, the local ```.mf4``` is deleted from the NVMe SSD.
 
 ### Phase 4: Re-Extracting ```.mcap``` from ```.mf4``` in the Cloud/Workstation
