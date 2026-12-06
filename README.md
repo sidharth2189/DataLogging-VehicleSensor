@@ -124,24 +124,7 @@ In the official Luxonis DepthAI ROS Driver, two critical parameters ensure tight
 • ```i_update_ros_base_time_on_ros_msg```: true — Re-syncs the camera’s base offset whenever chrony steps or slews the Pi’s clock.
 • ```i_pipeline_type```: RGB — Disables stereo depth & onboard MobileNet AI to save USB bandwidth and prevent frame drops on the Pi 5
 
-##### 1. Create ```/home/pi/oak_lite_sync.yaml```
-```
-/oak:
-  ros__parameters:
-    camera:
-      i_pipeline_type: RGB
-      i_nn_type: none
-      i_enable_imu: false
-      i_enable_ir: false
-      i_get_base_device_timestamp: false
-      i_update_ros_base_time_on_ros_msg: true
-    rgb:
-      i_fps: 30.0
-      i_resolution: '1080P'
-      i_publish_topic: true
-      i_low_bandwidth: true
-      i_low_bandwidth_quality: 85
-```
+##### 1. Camera Sync Parameters [```/home/pi/oak_lite_sync.yaml```](config/oak_lite_sync.yaml)
 (Setting ```i_low_bandwidth```: true uses the OAK-D Lite’s hardware MJPEG encoder, publishing directly to ```/oak/rgb/image_raw/compressed``` without taxing the Pi 5 CPU).
 
 ##### 2. Verified Camera Launch Command
@@ -199,7 +182,7 @@ pip install asammdf mcap mcap-ros2-support numpy
   ```
   Re-extract an ```.mcap``` from an ```.mf4``` later (for Foxglove Studio visualization)
   ```
-  python3 /home/pi/mcap_mf4_converter.py to_mcap \
+  python3 /home/pi/DataLogging-VehicleSensor/scripts/mcap_mf4_converter.py to_mcap \
     drive_20261206_0_0.mf4 \
     reconstructed_drive.mcap
   ```
@@ -221,7 +204,7 @@ When vehicle is parked at a Wi-Fi/Uploading station:
 #### 2. Once S3 verifies checksum integrity, the local ```.mf4``` is deleted from the NVMe SSD.
 
 ### Phase 4: Re-Extracting ```.mcap``` from ```.mf4``` in the Cloud/Workstation
-Because ```.mf4``` preserves the exact ```timestamp_ns, channel names, radar point arrays,``` and compressed camera frame payloads, anytime one needs an ```.mcap``` for Foxglove Studio or ROS 2 playback, run a simple Python script using ```asammdf + mcap (McapWriter)``` that reads the ```Radar_AWR1843``` and ```Camera_Forward_OAKD``` channel groups from the ```.mf4``` and writes them back out as ```sensor_msgs/PointCloud2``` and ```sensor_msgs/CompressedImage``` messages with identical timestamps.
+Because ```.mf4``` preserves the exact ```ROS timestamps, radar point arrays,``` and ```compressed MJPEG frames```, anytime one needs an ```.mcap``` for Foxglove Studio or ROS 2 playback, run a simple Python script using ```asammdf + mcap (McapWriter)``` that reads the ```Radar_AWR1843``` and ```Camera_Forward_OAKD``` channel groups from the ```.mf4``` and writes them back out as ```sensor_msgs/PointCloud2``` and ```sensor_msgs/CompressedImage``` messages with identical timestamps.
 
 ## 6. Data logging process
 For regular data logging, refer [```data storage```](data_storage.md)

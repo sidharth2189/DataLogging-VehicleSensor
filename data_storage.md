@@ -92,7 +92,7 @@ set -e
 
 STAGING_DIR="/mnt/nvme/staging"
 QUEUE_DIR="/mnt/nvme/upload_queue"
-S3_BUCKET="s3://vehicle-adas-sensor-logs-2026"
+S3_BUCKET="s3://vehicle-logs"
 HOME_WIFI_SSID="YOUR_HOME_WIFI_NAME"
 
 mkdir -p "\(STAGING_DIR" "\)QUEUE_DIR"
