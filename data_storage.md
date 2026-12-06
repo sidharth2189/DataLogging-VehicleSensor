@@ -3,8 +3,23 @@
 This guide configures your **Raspberry Pi 5** (mounted inside your vehicle) to automatically convert 5-minute `.mcap` sensor chunks into **ASAM MDF 4.10 (`.mf4`)** files on the road and upload them to **AWS S3 (`ap-south-1` Mumbai)** whenever you park at home and connect to your Wi-Fi.
 
 ---
+## Table of Contents
 
-## Architecture Overview
+- [1. Architecture Overview](#architecture-overview)
+- [2. AWS S3 Bucket & IAM Setup (One-Time in AWS Console)](#1-aws-s3-bucket--iam-setup-one-time-in-aws-console)
+  - [Step 1.1: Create the S3 Bucket](#step-11-create-the-s3-bucket)
+  - [Step 1.2: Add a 3-Day Glacier Deep Archive Lifecycle Rule](#step-12-add-a-3-day-glacier-deep-archive-lifecycle-rule)
+  - [Step 1.3: Create a Restricted IAM Uploader User](#step-13-create-a-restricted-iam-uploader-user)
+- [3. Raspberry Pi 5 Setup](#2-raspberry-pi-5-setup)
+  - [Step 2.1: Run the One-Command Installer](#step-21-run-the-one-command-installer)
+  - [Step 2.2: Configure AWS CLI & Multipart Tuning](#step-22-configure-aws-cli--multipart-tuning)
+  - [Step 2.3: Set Your Home Wi-Fi SSID](#step-23-set-your-home-wi-fi-ssid)
+- [4. Automated Services & Daily Workflow](#3-automated-services--daily-workflow)
+  - [Installed systemd Units](#installed-systemd-units)
+  - [Useful Monitoring Commands](#useful-monitoring-commands)
+
+
+## 1. Architecture Overview
 
 1. **On the Road (Offline):** ROS 2 records 5-minute `.mcap` chunks to `/mnt/nvme/staging/`. Every 2 minutes, a background timer (`vehicle-s3-sync.timer`) converts closed `.mcap` files into `.mf4` files inside `/mnt/nvme/upload_queue/`.
 2. **At Home (Wi-Fi Station):** Once parked within range of your home Wi-Fi (`YOUR_HOME_WIFI_NAME`), the Pi automatically connects, pushes all queued `.mf4` files to AWS S3 using checksum-verified multipart uploads, and deletes local copies only after S3 confirms integrity.
@@ -13,15 +28,15 @@ This guide configures your **Raspberry Pi 5** (mounted inside your vehicle) to a
 
 ---
 
-## 1. AWS S3 Bucket & IAM Setup (One-Time in AWS Console)
+## 2. AWS S3 Bucket & IAM Setup (One-Time in AWS Console)
 
-### Step 1.1: Create the S3 Bucket
+### Step 2.1: Create the S3 Bucket
 1. Open **AWS S3** → **Create bucket**.
 2. **Region:** Select **Asia Pacific (Mumbai) `ap-south-1`** for lowest latency and fastest uploads from India.
 3. **Bucket Name:** Create `vehicle-logs` (or a globally unique name like `vehicle-logs-2026`, updating `S3_BUCKET` in [scripts/sync_to_s3.sh](scripts/sync_to_s3.sh) to match).
 4. Keep **Block all public access** enabled and create the bucket.
 
-### Step 1.2: Add a 3-Day Glacier Deep Archive Lifecycle Rule
+### Step 2.2: Add a 3-Day Glacier Deep Archive Lifecycle Rule
 At ~1 hour/day of driving (~300 GB/month), transitioning files to Glacier Deep Archive after 3 days keeps recurring storage costs low (~₹130–₹540/month) while preserving 99.999999999% durability:
 1. Open your bucket → **Management** tab → **Create lifecycle rule**.
 2. **Rule name:** `ArchiveOldMF4`
@@ -30,7 +45,7 @@ At ~1 hour/day of driving (~300 GB/month), transitioning files to Glacier Deep A
 5. **Storage class transition:** Select **Glacier Deep Archive** at **3 days** after object creation.
 6. Save the rule.
 
-### Step 1.3: Create a Restricted IAM Uploader User
+### Step 2.3: Create a Restricted IAM Uploader User
 Create an IAM user with upload-only permissions so your vehicle's Pi cannot accidentally delete archived logs:
 1. Go to **IAM** → **Users** → **Create user** (`vehicle-pi-uploader`).
 2. Attach the following inline JSON policy (replace `vehicle-logs` if you chose a different bucket name):
@@ -59,9 +74,9 @@ Create an IAM user with upload-only permissions so your vehicle's Pi cannot acci
 
 ---
 
-## 2. Raspberry Pi 5 Setup
+## 3. Raspberry Pi 5 Setup
 
-### Step 2.1: Run the One-Command Installer
+### Step 3.1: Run the One-Command Installer
 Clone the repository to `/home/pi/DataLogging-VehicleSensor` and run [scripts/install.sh](scripts/install.sh). This installs `awscli` and Python packages, creates `/mnt/nvme/staging` and `/mnt/nvme/upload_queue`, configures passwordless shutdown permissions, and enables all `systemd` units:
 
 ```bash
@@ -69,7 +84,7 @@ chmod +x /home/pi/DataLogging-VehicleSensor/scripts/install.sh
 /home/pi/DataLogging-VehicleSensor/scripts/install.sh
 ```
 
-### Step 2.2: Configure AWS CLI & Multipart Tuning
+### Step 3.2: Configure AWS CLI & Multipart Tuning
 Run `aws configure` as user `pi`:
 
 ```bash
@@ -90,12 +105,12 @@ aws configure set default.s3.multipart_threshold 64MB
 aws configure set default.s3.multipart_chunksize 32MB
 ```
 
-### Step 2.3: Set Your Home Wi-Fi SSID
+### Step 3.3: Set Your Home Wi-Fi SSID
 Update `HOME_WIFI_SSID` (and `S3_BUCKET` if customized) in [```config/pipeline.env```](config\pipeline.env)
 
 ---
 
-## 3. Automated Services & Daily Workflow
+## 4. Automated Services & Daily Workflow
 
 ### Installed `systemd` Units
 * **[systemd/sensor-logger.service](systemd/sensor-logger.service):** Automatically launches [launch/logger.launch.py](launch/logger.launch.py) on boot when you turn on the ignition key. Uses `SIGINT` on stop so `ros2 bag record` cleanly closes and indexes the active `.mcap` file before shutdown. *(Verify `ROS_DISTRO` is set to `humble` or `jazzy` inside the service file).*

@@ -2,6 +2,28 @@
 # DIY vehicle sensor data logging
 The document describes a standalone sensor (Camera and Radar) logging setup for 2005 Maruti Suzuki Alto in India (Zero Vehicle ECU/Signal Wiring) covering hardware, physical mounting, microsecond time synchronization, and a Store-and-Forward pipeline that produces synchronized ```.mf4``` files (from which ```.mcap``` file can be extracted anytime) and uploads them to AWS S3 at a Wi-Fi station.
 
+## Table of Contents
+- [1. Directory structure](#1-directory-structure)
+- [2. Hardware](#2-hardware)
+  - [Sensors, compute and time sync](#sensors-compute-and-time-sync)
+  - [Mounting, Weatherproofing & Cables](#mounting-weatherproofing--cables)
+  - [Cloud storage (Recurring cost)](#cloud-storage-recurring-cost)
+- [3. Physical Installation Steps](#3-physical-installation-steps)
+  - [Step 1: Uninterruptible Power Chain](#step-1-uninterruptible-power-chain)
+  - [Step 2: Front Bumper Radar Mounting](#step-2-front-bumper-radar-mounting)
+  - [Step 3: Camera & GNSS Mounting](#step-3-camera--gnss-mounting)
+- [4. Time Synchronization Architecture (Radar ↔ Camera)](#4-time-synchronization-architecture-radar--camera)
+  - [1. GNSS 1PPS Clock Lock (gpsd + chrony)](#1-gnss-1pps-clock-lock-gpsd--chrony)
+  - [2. Sensor Timestamping](#2-sensor-timestamping)
+- [5. Data Pipeline: Recording → .mf4 → AWS S3 → .mcap Extraction](#5-data-pipeline-recording--mf4--aws-s3--mcap-extraction)
+  - [Phase 1. On-Road Recording (Crash-Safe .mcap Chunks)](#phase-1-on-road-recording-crash-safe-mcap-chunks)
+  - [Phase 2: Edge Conversion to .mf4 (Separate Radar & Camera Channels)](#phase-2-edge-conversion-to-mf4-separate-radar--camera-channels)
+  - [Phase 3: Station Upload to AWS S3 (ap-south-1 Mumbai)](#phase-3-station-upload-to-aws-s3-ap-south-1-mumbai)
+  - [Phase 4: Re-Extracting .mcap from .mf4 in the Cloud/Workstation](#phase-4-re-extracting-mcap-from-mf4-in-the-cloudworkstation)
+- [6. Data logging process](#6-data-logging-process)
+- [7. How to run on the Raspberry Pi 5](#7-how-to-run-on-the-raspberry-pi-5)
+
+
 ## 1. Directory structure
 ```
 DataLogging-VehicleSensor/
