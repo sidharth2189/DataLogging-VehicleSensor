@@ -293,7 +293,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now idle-shutdown.timer
 ```
 
-#### Quick Verification Commands
+### Quick Verification Commands
 1. Check auto-start logger status: ```systemctl status sensor-logger.service```
 2. Check shutdown watchdog timer: ```systemctl status idle-shutdown.timer```
 3. Test dry-run without shutting down: Temporarily comment out ```sudo /sbin/shutdown -h now``` in ```/home/pi/idle_shutdown.sh``` and run ```/home/pi/idle_shutdown.sh``` manually while connected to your home Wi-Fi.
