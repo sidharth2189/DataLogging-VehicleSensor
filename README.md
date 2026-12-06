@@ -163,11 +163,11 @@ ros2 bag record \
 ```
 ```--max-bag-duration 300``` & ```--max-bag-size 1000000000```: Automatically splits files every 5 minutes or 1 GB (whichever comes first) so each closed ```.mcap``` chunk immediately triggers your ```.mcap → .mf4``` converter and enters the AWS S3 upload queue
 
-Suggestion:
-1. A single unified ROS 2 Python launch file (```logger.launch.py```) can launch the camera, radar, static TF transform, and MCAP recorder together with one command. Run it using following command.
+Note:
+1. A single unified ROS 2 Python launch file [```logger.launch.py```](launch\logger.launch.py) can launch the camera, radar, static TF transform, and MCAP recorder together with one command. Run it using following command.
 ```ros2 launch /home/pi/DataLogging-VehicleSensor/launch/logger.launch.py```
 
-2. The Python ```mcap → mf4``` converter script (```mcap_mf4_converter.py```) is tailored to these exact two topic schemas (```/ti_mmwave/radar_scan``` and ```/oak/rgb/image_raw/compressed```). Install Dependencies on Pi 5 & Workstation using following command.
+2. The Python ```mcap → mf4``` converter script [```mcap_mf4_converter.py```](scripts\mcap_mf4_converter.py) is tailored to these exact two topic schemas (```/ti_mmwave/radar_scan``` and ```/oak/rgb/image_raw/compressed```). Install Dependencies on Pi 5 & Workstation using following command.
 ```
 # bash
 pip install asammdf mcap mcap-ros2-support numpy
