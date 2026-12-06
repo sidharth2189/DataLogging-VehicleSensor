@@ -1,0 +1,9 @@
+[Unit]
+Description=Gracefully shut down Pi after Home Wi-Fi S3 upload completes
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/home/pi/DataLogging-VehicleSensor
+ExecStart=/home/pi/DataLogging-VehicleSensor/scripts/idle_shutdown.sh

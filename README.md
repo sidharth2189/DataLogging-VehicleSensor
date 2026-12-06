@@ -208,3 +208,17 @@ Because ```.mf4``` preserves the exact ```ROS timestamps, radar point arrays,```
 
 ## 6. Data logging process
 For regular data logging, refer [```data storage```](data_storage.md)
+
+## 7. How to run on the Raspberry Pi 5
+
+1. Clone the repository and execute the installer
+```
+git clone https://github.com /home/pi/DataLogging-VehicleSensor
+chmod +x /home/pi/DataLogging-VehicleSensor/scripts/install.sh
+/home/pi/DataLogging-VehicleSensor/scripts/install.sh
+```
+
+2. Verify all three ```systemd``` units are active
+```
+systemctl status sensor-logger.service vehicle-s3-sync.timer idle-shutdown.timer
+```

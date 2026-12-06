@@ -1,0 +1,10 @@
+[Unit]
+Description=Check every 2 minutes if Pi can cleanly power off at home
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=2min
+Unit=idle-shutdown.service
+
+[Install]
+WantedBy=timers.target
