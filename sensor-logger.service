@@ -1,0 +1,21 @@
+sudo tee /etc/systemd/system/sensor-logger.service > /dev/null << 'EOF'
+[Unit]
+Description=ROS 2 Camera and Radar MCAP Data Logger
+After=network.target chronyd.service
+Wants=chronyd.service
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi
+Environment="ROS_DISTRO=humble"
+Environment="ROS_LOCALHOST_ONLY=1"
+ExecStart=/bin/bash -c "source /opt/ros/$ROS_DISTRO/setup.bash && [ -f /home/pi/ros2_ws/install/setup.bash ] && source /home/pi/ros2_ws/install/setup.bash; ros2 launch /home/pi/logger.launch.py"
+KillSignal=SIGINT
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
