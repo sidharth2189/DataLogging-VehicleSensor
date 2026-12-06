@@ -215,6 +215,7 @@ chmod +x /home/pi/DataLogging-VehicleSensor/scripts/install.sh
 ```
 
 2. Configure/set the Wi-Fi name and S3 bucket
+
 Update [`/home/pi/DataLogging-VehicleSensor/config/pipeline.env`](config\pipeline.env) to configure your `HOME_WIFI_SSID` and `S3_BUCKET`, and set up your AWS credentials (`aws configure`).
 
 3. Verify all three ```systemd``` units are active
