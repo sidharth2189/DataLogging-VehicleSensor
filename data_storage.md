@@ -182,6 +182,119 @@ sudo systemctl enable --now vehicle-s3-sync.timer
 * **View live conversion/upload logs:** `journalctl -u vehicle-s3-sync.service -f`
 * **Check remaining local queue:** `ls -lh /mnt/nvme/upload_queue/`
 
-### Additional
-1. A clean shutdown script that gracefully powers off the Raspberry Pi 5 once upload_queue is empty (so the power bank doesn't drain overnight after finishing the S3 upload)?
-2. The systemd auto-start service for logger.launch.py so sensor recording starts automatically when you turn the ignition key?
+### Logger auto start and shutdown
+1. The systemd auto-start service for  [logger launch](logger.launch.py) so sensor recording starts automatically when the ignition key is turned on.
+
+[Auto-Start](sensor-logger.service) systemd Service for [logger launch](logger.launch.py)
+This service launches camera, radar, static TF, and ```.mcap``` recorder automatically on boot when the ignition key is turned on. It uses ```SIGINT``` on stop so ```ros2 bag record``` cleanly closes and indexes the active ```.mcap``` file before shutdown.
+
+Create ```/etc/systemd/system/sensor-logger.service```
+
+(Adjust ```ROS_DISTRO``` to ```humble``` or ```jazzy```, and update ```/home/pi/ros2_ws/install/setup.bash``` if ```ti_mmwave_rospkg``` workspace is in a different folder).
+
+Enable Auto-Start on Boot
+```
+sudo systemctl daemon-reload
+sudo systemctl enable --now sensor-logger.service
+```
+
+2. A clean shutdown script that powers off the Raspberry Pi 5 once upload_queue is empty (so the power bank doesn't drain overnight after finishing the S3 upload)
+
+Because your pass-through power bank keeps the Raspberry Pi 5 running after you turn off the ignition, this watchdog checks if:
+
+    • The Pi has been booted for at least 5 minutes (so it never shuts down while you are pulling out of your driveway).
+    • The Pi is connected to your Home Wi-Fi.
+    • Both ```/mnt/nvme/staging/``` (```.mcap```) and ```/mnt/nvme/upload_queue/``` (```.mf4```) are completely empty, and no S3 upload is currently running.
+When all conditions are met, it stops [```sensor-logger.service```](sensor-logger.service) cleanly (closing the final ```.mcap```), runs one last conversion + S3 upload pass for that final partial chunk, and powers off the Pi so your power bank goes to sleep.
+
+Step A: Allow Passwordless Stop & Shutdown for User ```pi```
+```
+sudo tee /etc/sudoers.d/pi-logger-shutdown > /dev/null << 'EOF'
+pi ALL=(ALL) NOPASSWD: /bin/systemctl stop sensor-logger.service, /sbin/shutdown
+EOF
+sudo chmod 0440 /etc/sudoers.d/pi-logger-shutdown
+```
+Step B: Create ```/home/pi/idle_shutdown.sh```
+(Set ```HOME_WIFI_SSID``` to match your home Wi-Fi name).
+```
+cat << 'EOF' > /home/pi/idle_shutdown.sh
+#!/bin/bash
+set -e
+
+HOME_WIFI_SSID="YOUR_HOME_WIFI_NAME"
+STAGING_DIR="/mnt/nvme/staging"
+QUEUE_DIR="/mnt/nvme/upload_queue"
+MIN_UPTIME_SEC=300
+
+# 1. Do not shut down within the first 5 minutes of booting
+UPTIME_SEC=$(awk '{print int($1)}' /proc/uptime)
+if [ "$UPTIME_SEC" -lt "$MIN_UPTIME_SEC" ]; then
+    exit 0
+fi
+
+# 2. Only shut down when parked at Home Wi-Fi
+CURRENT_SSID=$(iwgetid -r || true)
+if [ "$CURRENT_SSID" != "$HOME_WIFI_SSID" ]; then
+    exit 0
+fi
+
+# 3. Wait if an S3 sync job is currently active
+if systemctl is-active --quiet vehicle-s3-sync.service; then
+    exit 0
+fi
+
+# 4. Check if any queued .mf4 files or closed .mcap chunks remain
+PENDING_MF4=$(find "$QUEUE_DIR" -type f -name "*.mf4" 2>/dev/null | wc -l)
+PENDING_MCAP=$(find "$STAGING_DIR" -type f -name "*.mcap" -mmin +0.25 2>/dev/null | wc -l)
+
+if [ "$PENDING_MF4" -eq 0 ] && [ "$PENDING_MCAP" -eq 0 ]; then
+    echo "[SHUTDOWN] Home Wi-Fi connected and queues empty. Stopping logger cleanly..."
+    sudo /bin/systemctl stop sensor-logger.service
+
+    # Convert and upload the final partial .mcap chunk closed by stopping the logger
+    sleep 2
+    /home/pi/sync_to_s3.sh || true
+
+    echo "[SHUTDOWN] All data flushed to S3. Powering off now."
+    sudo /sbin/shutdown -h now
+fi
+EOF
+
+chmod +x /home/pi/idle_shutdown.sh
+```
+
+Step C: Create ```systemd``` Service & Timer (```/etc/systemd/system/idle-shutdown.*```)
+```
+sudo tee /etc/systemd/system/idle-shutdown.service > /dev/null << 'EOF'
+[Unit]
+Description=Gracefully shut down Pi after Home Wi-Fi S3 upload completes
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+ExecStart=/home/pi/idle_shutdown.sh
+EOF
+
+sudo tee /etc/systemd/system/idle-shutdown.timer > /dev/null << 'EOF'
+[Unit]
+Description=Check every 2 minutes if Pi can cleanly power off at home
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=2min
+Unit=idle-shutdown.service
+
+[Install]
+WantedBy=timers.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now idle-shutdown.timer
+```
+
+#### Quick Verification Commands
+    • Check auto-start logger status: ```systemctl status sensor-logger.service```
+    • Check shutdown watchdog timer: ```systemctl status idle-shutdown.timer```
+    • Test dry-run without shutting down: Temporarily comment out ```sudo /sbin/shutdown -h now``` in ```/home/pi/idle_shutdown.sh``` and run ```/home/pi/idle_shutdown.sh``` manually while connected to your home Wi-Fi.
+
