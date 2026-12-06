@@ -1,12 +1,15 @@
 #!/bin/bash
-# File description: Invokes /home/pi/DataLogging-VehicleSensor/scripts/mcap_mf4_converter.py and uses the generic s3://vehicle-logs bucket placeholder
+# File description: Sources config/pipeline.env, converts closed .mcap chunks via mcap_mf4_converter.py, and uploads .mf4 files to AWS S3 on Home Wi-Fi
 set -e
 
-REPO_DIR="/home/pi/DataLogging-VehicleSensor"
-STAGING_DIR="/mnt/nvme/staging"
-QUEUE_DIR="/mnt/nvme/upload_queue"
-S3_BUCKET="s3://vehicle-logs"
-HOME_WIFI_SSID="YOUR_HOME_WIFI_NAME"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONFIG_FILE="$REPO_DIR/config/pipeline.env"
+
+if [ ! -f "$CONFIG_FILE" ]; then
+    echo "[ERROR] Missing configuration file: $CONFIG_FILE"
+    exit 1
+fi
+source "$CONFIG_FILE"
 
 mkdir -p "$STAGING_DIR" "$QUEUE_DIR"
 

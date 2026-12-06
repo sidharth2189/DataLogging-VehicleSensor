@@ -9,7 +9,8 @@ DataLogging-VehicleSensor/
 ├── data_storage.md               # AWS S3 lifecycle and Pi sync guide
 ├── LICENSE                       # MIT License
 ├── config/
-│   └── oak_lite_sync.yaml        # OAK-D Lite and host-clock sync parameters
+│   ├── oak_lite_sync.yaml        # OAK-D Lite and host-clock sync parameters
+│   └── pipeline.env              # Shared Wi-Fi SSID, AWS S3 bucket, NVMe paths, and shutdown settings
 ├── launch/
 │   └── logger.launch.py          # Unified ROS 2 launch file
 ├── scripts/
@@ -220,7 +221,10 @@ chmod +x /home/pi/DataLogging-VehicleSensor/scripts/install.sh
 /home/pi/DataLogging-VehicleSensor/scripts/install.sh
 ```
 
-2. Verify all three ```systemd``` units are active
+2. Configure/set the Wi-Fi name and S3 bucket
+Update [`/home/pi/DataLogging-VehicleSensor/config/pipeline.env`](config\pipeline.env) to configure your `HOME_WIFI_SSID` and `S3_BUCKET`, and set up your AWS credentials (`aws configure`).
+
+3. Verify all three ```systemd``` units are active
 ```
 systemctl status sensor-logger.service vehicle-s3-sync.timer idle-shutdown.timer
 ```

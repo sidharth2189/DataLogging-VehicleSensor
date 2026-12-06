@@ -1,14 +1,26 @@
 #!/bin/bash
+# File description: One-command setup script for dependencies, NVMe buffer folders, sudoers rules, and systemd units
 set -e
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONFIG_FILE="$REPO_DIR/config/pipeline.env"
 TARGET_USER="${SUDO_USER:-$USER}"
-NVME_BASE="/mnt/nvme"
+
+if [ ! -f "$CONFIG_FILE" ]; then
+    echo "[ERROR] Missing configuration file: $CONFIG_FILE"
+    exit 1
+fi
+source "$CONFIG_FILE"
+
+STAGING_DIR="${STAGING_DIR:-/mnt/nvme/staging}"
+QUEUE_DIR="${QUEUE_DIR:-/mnt/nvme/upload_queue}"
 
 echo "============================================================"
 echo " Installing Vehicle Sensor Data Logger"
 echo " Repo Directory : $REPO_DIR"
 echo " Target User    : $TARGET_USER"
+echo " Staging Dir    : $STAGING_DIR"
+echo " Queue Dir      : $QUEUE_DIR"
 echo "============================================================"
 
 # 1. Install required system packages
@@ -21,10 +33,10 @@ echo "[2/6] Installing Python packages (asammdf, mcap, mcap-ros2-support, numpy)
 pip3 install --user --break-system-packages asammdf mcap mcap-ros2-support numpy 2>/dev/null || \
     pip3 install --user asammdf mcap mcap-ros2-support numpy
 
-# 3. Create NVMe staging and upload queue directories
+# 3. Create NVMe staging and upload queue directories from config/pipeline.env
 echo "[3/6] Creating NVMe buffer directories..."
-sudo mkdir -p "$NVME_BASE/staging" "$NVME_BASE/upload_queue"
-sudo chown -R "$TARGET_USER:$TARGET_USER" "$NVME_BASE"
+sudo mkdir -p "$STAGING_DIR" "$QUEUE_DIR"
+sudo chown -R "$TARGET_USER:$TARGET_USER" "$STAGING_DIR" "$QUEUE_DIR"
 
 # 4. Set executable permissions on scripts
 echo "[4/6] Setting executable permissions on scripts..."
@@ -47,8 +59,7 @@ sudo systemctl enable --now idle-shutdown.timer
 echo "============================================================"
 echo " Installation Complete!"
 echo " Next Steps:"
-echo "  1. Set HOME_WIFI_SSID in $REPO_DIR/scripts/sync_to_s3.sh"
-echo "     and $REPO_DIR/scripts/idle_shutdown.sh"
+echo "  1. Edit $CONFIG_FILE to set HOME_WIFI_SSID and S3_BUCKET"
 echo "  2. Run 'aws configure' as $TARGET_USER (Region: ap-south-1)"
 echo "  3. Configure S3 multipart settings:"
 echo "     aws configure set default.s3.max_concurrent_requests 4"

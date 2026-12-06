@@ -91,9 +91,7 @@ aws configure set default.s3.multipart_chunksize 32MB
 ```
 
 ### Step 2.3: Set Your Home Wi-Fi SSID
-Edit `HOME_WIFI_SSID` (and `S3_BUCKET` if customized) in both scripts:
-* [scripts/sync_to_s3.sh](scripts/sync_to_s3.sh)
-* [scripts/idle_shutdown.sh](scripts/idle_shutdown.sh)
+Update `HOME_WIFI_SSID` (and `S3_BUCKET` if customized) in [```config/pipeline.env```](config\pipeline.env)
 
 ---
 

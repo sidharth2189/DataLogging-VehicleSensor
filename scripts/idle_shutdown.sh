@@ -1,14 +1,17 @@
 #!/bin/bash
-# File description: Invokes /home/pi/DataLogging-VehicleSensor/scripts/sync_to_s3.sh for the final flush before powering off
+# File description: Sources config/pipeline.env, verifies queues are empty on Home Wi-Fi, runs a final sync_to_s3.sh flush, and powers off cleanly
 set -e
 
-REPO_DIR="/home/pi/DataLogging-VehicleSensor"
-HOME_WIFI_SSID="YOUR_HOME_WIFI_NAME"
-STAGING_DIR="/mnt/nvme/staging"
-QUEUE_DIR="/mnt/nvme/upload_queue"
-MIN_UPTIME_SEC=300
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONFIG_FILE="$REPO_DIR/config/pipeline.env"
 
-# 1. Do not shut down within the first 5 minutes of booting
+if [ ! -f "$CONFIG_FILE" ]; then
+    echo "[ERROR] Missing configuration file: $CONFIG_FILE"
+    exit 1
+fi
+source "$CONFIG_FILE"
+
+# 1. Do not shut down within the minimum uptime window after booting
 UPTIME_SEC=$(awk '{print int($1)}' /proc/uptime)
 if [ "$UPTIME_SEC" -lt "$MIN_UPTIME_SEC" ]; then
     exit 0
