@@ -284,7 +284,8 @@ ros2 topic echo /oak/rgb/camera_info --once
 ```
 Look at the ```k```: field in the output (9 numbers in row-major order
 ```k: [fx, 0.0, cx, 0.0, fy, cy, 0.0, 0.0, 1.0]```
-Map indices ```[0], [4], [2], [5]``` directly into K_OAKD_1080P
+
+Map indices ```[0], [4], [2], [5]``` directly into ```K_OAKD_1080P```
 ```python
 K_OAKD_1080P = np.array([
     [k[0],  0.0, k[2]],
@@ -302,14 +303,14 @@ pip install ultralytics asammdf numpy opencv-python scipy
 python3 scripts/fuse_radar_camera.py drive_20261206_0_0.mf4 fused_yolo.mp4 --csv detected_objects.csv
 ```
 ### 3. What you get
-1. Outlier-Resistant Fusion: Taking the median of all radar returns inside each bounding box (np.median) filters out stray reflections from road signs or guardrails seen through a car's rear window.
+1. Outlier-Resistant Fusion: Taking the median of all radar returns inside each bounding box (```np.median```) filters out stray reflections from road signs or guardrails seen through a car's rear window.
 2. Color-Coded Overlays
 	1. Yellow dots: Radar points successfully matched to a detected vehicle or pedestrian.
 	2. Gray dots: Unassociated background radar returns (barriers, trees, walls).
-	3. Red bounding boxes (vel < -0.5 m/s): Closing-in targets; Green boxes: Moving with traffic or stationary; Blue boxes: Visual detection beyond radar angle/range.
-3. Structured Object Table (--csv): Exports a timestamped object list with class, confidence, x_dist_m, y_lat_m, and doppler_vel_mps ready for ADAS analytics or plotting.
+	3. Red bounding boxes (```vel < -0.5 m/s```): Closing-in targets; Green boxes: Moving with traffic or stationary; Blue boxes: Visual detection beyond radar angle/range.
+3. Structured Object Table (```--csv```): Exports a timestamped object list with ```class, confidence, x_dist_m, y_lat_m, and doppler_vel_mps``` ready for ADAS analytics or plotting.
 
 ### 4. Recommendation
 1. On the Road (```config/oak_lite_sync.yaml```): Keeps the OAK-D Lite focused purely on capturing clean 1080p / 30 FPS MJPEG video tightly synced to your chrony GPS clock, without wasting USB bandwidth or overheating the camera VPU on limited edge AI.
-2. Offline on Your Workstation (```scripts/fuse_radar_camera.py```): Runs a far more accurate YOLOv8 model on your recorded .mf4 frames and fuses those detections with your TI AWR1843BOOST radar's full 100m+ range and Doppler velocity.
+2. Offline on Your Workstation (```scripts/fuse_radar_camera.py```): Runs a far more accurate ```YOLOv8``` model on your recorded ```.mf4``` frames and fuses those detections with the ```TI AWR1843BOOST``` radar's full 100m+ range and Doppler velocity.
 
