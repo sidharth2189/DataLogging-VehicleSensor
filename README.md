@@ -15,7 +15,8 @@ DataLogging-VehicleSensor/
 ├── scripts/
 │   ├── mcap_mf4_converter.py     # Bidirectional ROS 2 .mcap / ASAM MDF 4.10 converter
 │   ├── sync_to_s3.sh             # S3 conversion and upload script
-│   └── idle_shutdown.sh          # Safe auto-shutdown watchdog script
+│   ├── idle_shutdown.sh          # Safe auto-shutdown watchdog script
+│   └── install.sh                # One-command setup script for dependencies, NVMe folders, and systemd units
 └── systemd/
     ├── sensor-logger.service     # Auto-starts logger on boot
     ├── vehicle-s3-sync.*         # Timer and service units for S3 sync
@@ -213,7 +214,7 @@ For regular data logging, refer [```data storage```](data_storage.md)
 
 1. Clone the repository and execute the installer
 ```
-git clone https://github.com /home/pi/DataLogging-VehicleSensor
+git clone https://github.com/home/pi/DataLogging-VehicleSensor
 chmod +x /home/pi/DataLogging-VehicleSensor/scripts/install.sh
 /home/pi/DataLogging-VehicleSensor/scripts/install.sh
 ```
