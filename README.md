@@ -24,8 +24,20 @@ The document describes a standalone sensor (Camera and Radar) logging setup for 
 | Camera & Sync Cables | 2m USB 3.0 A-to-USB-C Braided Cable + Female-to-Female Jumper Wires (for GNSS 1PPS to Pi GPIO) | Amazon.in / Robu.in |	₹550 |
 | Power & Routing | 20,000mAh 65W PD Pass-Through Power Bank + 65W Car Charger + Adhesive Cable Clips | Amazon.in / Flipkart |	₹4,550 |
 
-
 ##### Total Estimated Cost: ~₹94,750
+
+### Cloud storage (Recurring cost)
+At 1 hour per day (30 hours/month), the vehicle logger will generate roughly 300 GB of ```.mf4``` files every single month (~3.6 TB per year) at ~10 GB/hour.
+
+With AWS S3, do not leave files in S3 Standard, or the monthly bill will snow-ball quickly as 300 GB/month accumulates. Use an S3 Lifecycle Rule that moves ```.mf4``` files into S3 Glacier Deep Archive after 3 days.
+
+| Month | Cumulative data | S3 standard only (no lifecycle) | With Lifecycle → Glacier Deep Archive (after 3 days) |
+| --- | --- | --- | --- |
+| 1 |	300 GB | ~₹690 / mo |	~₹130 / mo |
+| 6 |	1.8 TB | ~₹4,150 / mo |	~₹320 / mo |
+| 12 |	3.6 TB | ~₹8,300 / mo |	~₹540 / mo |
+
+Estimates include 18% Indian GST; assuming files are inspected within 3 days before archiving and download <100 GB/month to stay inside AWS's free egress tier. Downloading 300 GB back to laptop in a single month would add ~₹2,000 in egress fees.
 
 ## 2. Physical Installation Steps
 
