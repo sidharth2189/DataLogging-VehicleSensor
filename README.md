@@ -1,6 +1,6 @@
 
 # DIY vehicle sensor data logging
-The document describes a standalone sensor (Camera and Radar) logging setup for 2005 Maruti Suzuki Alto in India (Zero Vehicle ECU/Signal Wiring) covering hardware, physical mounting, microsecond time synchronization, and a Store-and-Forward pipeline that produces synchronized ```.mf4``` files (from which ```.mcap``` file can be extracted anytime) and uploads them to AWS S3 at a Wi-Fi station.
+The document describes a standalone sensor (Camera and Radar) logging setup for old cars (For e.g. a 2005 year model, Suzuki Alto with zero Vehicle ECU/Signal Wiring) covering hardware, physical mounting, microsecond time synchronization, and a Store-and-Forward pipeline that produces synchronized ```.mf4``` files (from which ```.mcap``` file can be extracted anytime) and uploads them to AWS S3 at a Wi-Fi station.
 
 ## Table of Contents
 - [1. Directory structure](#1-directory-structure)
@@ -49,6 +49,10 @@ DataLogging-VehicleSensor/
     ├── vehicle-s3-sync.*         # Timer and service units for S3 sync
     └── idle-shutdown.*           # Timer and service units for power-off
 ```
+
+1. ```README.md``` & ```data_storage.md```: Includes a full Table of Contents, hardware BOM, physical mounting steps, 1PPS GNSS time sync, Store-and-Forward ```.mcap → .mf4``` → AWS S3 pipeline, live spatial AI reference, and offline YOLOv8 + radar fusion guide.
+2. Centralized Configuration (```config/```): Separates camera sync parameters (```oak_lite_sync.yaml```), optional onboard AI (```oak_lite_spatial_ai.yaml```), and shared Wi-Fi/S3/NVMe settings (```pipeline.env```).
+3. End-to-End Automation (```launch/, scripts/, systemd/```): Covers one-command setup (```install.sh```), boot-time ROS 2 recording (```sensor-logger.service + logger.launch.py```), edge ```.mf4``` conversion and Wi-Fi S3 sync (```sync_to_s3.sh + mcap_mf4_converter.py```), graceful power-off (```idle_shutdown.sh```), and offline 3D object fusion (```fuse_radar_camera.py```)
 
 ## 2. Hardware
 
