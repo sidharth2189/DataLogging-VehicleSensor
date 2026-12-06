@@ -1,4 +1,5 @@
 #!/bin/bash
+# File description: Invokes /home/pi/DataLogging-VehicleSensor/scripts/mcap_mf4_converter.py and uses the generic s3://vehicle-logs bucket placeholder
 set -e
 
 REPO_DIR="/home/pi/DataLogging-VehicleSensor"

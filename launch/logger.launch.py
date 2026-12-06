@@ -28,7 +28,7 @@ def generate_launch_description():
     ti_launch_dir = os.path.join(
         get_package_share_directory('ti_mmwave_rospkg'), 'launch'
     )
-    oak_params_file = '/home/pi/oak_lite_sync.yaml'
+    oak_params_file = '/home/pi/DataLogging-VehicleSensor/config/oak_lite_sync.yaml'
 
     # Output folder on NVMe SSD
     timestamp_str = datetime.now().strftime('%Y%m%d_%H%M%S')

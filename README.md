@@ -4,7 +4,7 @@ The document describes a standalone sensor (Camera and Radar) logging setup for 
 
 ## 1. Directory structure
 ```
-.DataLogging-VehicleSensor/
+DataLogging-VehicleSensor/
 ├── README.md                     # Hardware BOM, mounting, and pipeline overview
 ├── data_storage.md               # AWS S3 lifecycle and Pi sync guide
 ├── LICENSE                       # MIT License
@@ -149,7 +149,7 @@ In the official Luxonis DepthAI ROS Driver, two critical parameters ensure tight
 # bash
 ros2 launch depthai_ros_driver camera.launch.py \
   camera_model:=OAK-D-LITE \
-  params_file:=/home/pi/oak_lite_sync.yaml \
+  params_file:=/home/pi/DataLogging-VehicleSensor/config/oak_lite_sync.yaml \
   use_rviz:=false
 ```
 (Note: If you run ROS 2 Jazzy or newer DepthAI v3 driver builds, ```driver.launch.py``` is also available alongside ```camera.launch.py```)
@@ -180,7 +180,7 @@ ros2 bag record \
 
 Suggestion:
 1. A single unified ROS 2 Python launch file (```logger.launch.py```) can launch the camera, radar, static TF transform, and MCAP recorder together with one command. Run it using following command.
-```ros2 launch /home/pi/logger.launch.py```
+```ros2 launch /home/pi/DataLogging-VehicleSensor/launch/logger.launch.py```
 
 2. The Python ```mcap → mf4``` converter script (```mcap_mf4_converter.py```) is tailored to these exact two topic schemas (```/ti_mmwave/radar_scan``` and ```/oak/rgb/image_raw/compressed```). Install Dependencies on Pi 5 & Workstation using following command.
 ```
@@ -193,7 +193,7 @@ pip install asammdf mcap mcap-ros2-support numpy
   Convert a recorded 5-minute chunk to ```.mf4``` (for AWS S3 upload)
   ```
   # bash
-  python3 /home/pi/mcap_mf4_converter.py to_mf4 \
+  python3 /home/pi/DataLogging-VehicleSensor/scripts/mcap_mf4_converter.py to_mf4 \
     /mnt/nvme/staging/drive_20261206_0/drive_20261206_0_0.mcap \
     /mnt/nvme/upload_queue/drive_20261206_0_0.mf4
   ```
@@ -205,31 +205,23 @@ pip install asammdf mcap mcap-ros2-support numpy
   ```
 
 ### Phase 1. On-Road Recording (Crash-Safe ```.mcap``` Chunks)
-While driving, ROS 2 records both channels into 5-minute .mcap chunks (~700 MB each) onto the NVMe SSD so a sudden power cut never corrupts an entire trip.
-
-```
-# bash
-ros2 bag record -s mcap \
-  --max-bag-duration 300 \
-  -o /mnt/nvme/staging/drive \
-  /ti_mmwave/radar_scan \
-  /oak/rgb/image_raw/compressed
-```
+While driving, ROS 2 records both channels into 5-minute .mcap chunks (~700 MB each) onto the NVMe SSD so a sudden power cut never corrupts an entire trip. Refer early part of Section 5 for the command.
 
 ### Phase 2: Edge Conversion to .mf4 (Separate Radar & Camera Channels)
-As each 5-minute .mcap chunk closes, a local Python script (```mcap-ros2-support + asammdf```) generates a standardized ASAM MDF 4.10 (```.mf4```) file containing two distinct channel groups inside ```/mnt/nvme/upload_queue/```
 
-#### Channel Group 1 (```Radar_AWR1843```): Time-series signals for ```timestamp_ns, point_count, x_m, y_m, z_m, velocity_mps,``` and ```snr_db```.
+As each 5-minute `.mcap` chunk closes, `scripts/mcap_mf4_converter.py` (`mcap-ros2-support` + `asammdf`) generates a standardized ASAM MDF 4.10 (`.mf4`) file inside `/mnt/nvme/upload_queue/` containing two distinct channel groups synchronized to the master ROS timestamp:
 
-#### Channel Group 2 (```Camera_Forward_OAKD```): Time-series signals for ```timestamp_ns, frame_index, encoding,``` and ```frame_bytes``` (storing each compressed JPEG/H.265 frame payload with its exact synchronized timestamp, or paired with an indexed ```.mp4``` attachment block inside the ```.mf4```).
+* **Channel Group 1 (`Radar_AWR1843`):** Stores `radar_point_count` (`uint32`) and `radar_xyzvi_bytes` (packed `float32` binary array of `[x, y, z, velocity, intensity]` per point, 20 bytes/point) at each scan timestamp.
+* **Channel Group 2 (`Camera_Forward_OAKD`):** Stores `camera_frame_size` (`uint32`) and `camera_mjpeg_bytes` (raw MJPEG compressed frame payload) at each frame timestamp.
+
 
 ### Phase 3: Station Upload to AWS S3 (ap-south-1 Mumbai)
 When vehicle is parked at a Wi-Fi/Uploading station:
-#### 1. A systemd service detects Wi-Fi connectivity and runs ```aws s3 mv /mnt/nvme/upload_queue/ s3://adas-logs/ --recursive``` (using multipart upload with automatic resume).
+#### 1. A systemd service detects Wi-Fi connectivity and runs ```aws s3 mv /mnt/nvme/upload_queue/ s3://vehicle-logs/ --recursive``` (using multipart upload with automatic resume).
 #### 2. Once S3 verifies checksum integrity, the local ```.mf4``` is deleted from the NVMe SSD.
 
 ### Phase 4: Re-Extracting ```.mcap``` from ```.mf4``` in the Cloud/Workstation
 Because ```.mf4``` preserves the exact ```timestamp_ns, channel names, radar point arrays,``` and compressed camera frame payloads, anytime one needs an ```.mcap``` for Foxglove Studio or ROS 2 playback, run a simple Python script using ```asammdf + mcap (McapWriter)``` that reads the ```Radar_AWR1843``` and ```Camera_Forward_OAKD``` channel groups from the ```.mf4``` and writes them back out as ```sensor_msgs/PointCloud2``` and ```sensor_msgs/CompressedImage``` messages with identical timestamps.
 
 ## 6. Data logging process
-For regular data logging, refer [data storage](data_storage.md)
+For regular data logging, refer [```data storage```](data_storage.md)
