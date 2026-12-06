@@ -1,0 +1,141 @@
+Sticking with AWS S3 (ap-south-1 Mumbai) for durability and zero mechanical failure risk makes complete sense. With a 3-day lifecycle rule moving your .mf4 files into S3 Glacier Deep Archive, you get 99.999999999% (11 nines) data durability while keeping your recurring bill around ₹130–₹540/month even as you accumulate terabytes of driving logs.
+Here is the complete, automated setup so your Raspberry Pi 5 converts .mcap chunks to .mf4 on the road and automatically pushes them to AWS S3 the moment you park at home and connect to your Wi-Fi.
+
+1. AWS S3 Bucket & Lifecycle Setup (Do This Once in AWS Console)
+
+1. Create Bucket:
+	• Go to AWS S3 → Create bucket.
+	• Region: Asia Pacific (Mumbai) ap-south-1 (lowest latency and best upload speed from India).
+	• Bucket Name: e.g., alto-adas-sensor-logs-2026 (keep Block all public access enabled).
+2. Apply Cost-Saving Lifecycle Rule (Critical for 300 GB/month):
+	• Open your bucket → Management tab → Create lifecycle rule (ArchiveOldMF4).
+	• Scope: Apply to all objects in the bucket.
+	• Transition current versions of objects: Add transition → Glacier Deep Archive → 3 days after object creation.
+	• Why 3 days: You have 72 hours after each drive to download or inspect any interesting .mf4 files for free (up to 100 GB/month) before they lock into ultra-cheap archive storage (~₹0.09/GB/month).
+3. Create a Restricted IAM User for the Pi 5:
+	• Go to IAM → Users → Create user (alto-pi-uploader).
+	• Attach an inline policy granting only upload/list rights to your bucket (so even if someone extracts keys from your car's Pi, they cannot delete existing S3 archives):
+json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:ListBucket", "s3:AbortMultipartUpload"],
+      "Resource": [
+        "arn:aws:s3:::alto-adas-sensor-logs-2026",
+        "arn:aws:s3:::alto-adas-sensor-logs-2026/*"
+      ]
+    }
+  ]
+}
+
+	• Generate an Access Key ID and Secret Access Key.
+
+2. Raspberry Pi 5 Setup: Auto-Convert & Auto-Upload on Home Wi-Fi
+
+
+Step 1: Install & Configure AWS CLI on the Pi 5
+```
+# bash
+sudo apt update && sudo apt install -y awscli
+aws configure
+# Enter your Access Key ID, Secret Access Key, region: ap-south-1, output: json
+```
+Optimize AWS CLI for fast, resilient Wi-Fi uploads of 700 MB .mf4 chunks:
+```
+# bash
+aws configure set default.s3.max_concurrent_requests 4
+aws configure set default.s3.multipart_threshold 64MB
+aws configure set default.s3.multipart_chunksize 32MB
+```
+
+Step 2: Create the Watcher & Upload Script (/home/pi/sync_to_s3.sh)
+
+This script finds any closed .mcap chunks in /mnt/nvme/staging/, converts each to .mf4 using your mcap_mf4_converter.py script, verifies your home Wi-Fi is reachable, and moves the .mf4 files into AWS S3 (deleting local files only after S3 confirms upload success).
+```
+# bash
+#!/bin/bash
+set -e
+
+STAGING_DIR="/mnt/nvme/staging"
+QUEUE_DIR="/mnt/nvme/upload_queue"
+S3_BUCKET="s3://alto-adas-sensor-logs-2026"
+HOME_WIFI_SSID="YOUR_HOME_WIFI_NAME"
+
+mkdir -p "$STAGING_DIR" "$QUEUE_DIR"
+
+# 1. Convert any closed .mcap files (not modified in the last 15 seconds) into .mf4
+find "$STAGING_DIR" -type f -name "*.mcap" -mmin +0.25 | while read -r mcap_file; do
+    base_name=$(basename "$mcap_file" .mcap)
+    mf4_out="$QUEUE_DIR/${base_name}.mf4"
+    echo "[CONVERT] Converting $mcap_file -> $mf4_out"
+    if python3 /home/pi/mcap_mf4_converter.py to_mf4 "$mcap_file" "$mf4_out"; then
+        rm -f "$mcap_file"
+    fi
+done
+
+# 2. Check if connected to your specific Home Wi-Fi before uploading
+CURRENT_SSID=$(iwgetid -r || true)
+if [ "$CURRENT_SSID" != "$HOME_WIFI_SSID" ]; then
+    echo "[SKIP] Not on home Wi-Fi (Current: ${CURRENT_SSID:-none}). Waiting..."
+    exit 0
+fi
+
+# 3. Move all queued .mf4 files to AWS S3 (checksum-verified before local delete)
+if [ -n "$(ls -A "$QUEUE_DIR"/*.mf4 2>/dev/null)" ]; then
+    echo "[UPLOAD] Home Wi-Fi detected ($HOME_WIFI_SSID). Uploading .mf4 files to $S3_BUCKET..."
+    aws s3 mv "$QUEUE_DIR/" "$S3_BUCKET/" \
+        --recursive \
+        --exclude "*" \
+        --include "*.mf4" \
+        --only-show-errors
+    echo "[DONE] All queued .mf4 files safely uploaded to AWS S3."
+fi
+```
+
+Make it executable:
+bash
+chmod +x /home/pi/sync_to_s3.sh
+Use code with caution.
+
+Step 3: Automate with a systemd Timer (Runs Every 2 Minutes)
+
+Create /etc/systemd/system/alto-s3-sync.service:
+ini
+[Unit]
+Description=Convert MCAP to MF4 and upload to AWS S3 on Home Wi-Fi
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+ExecStart=/home/pi/sync_to_s3.sh
+Use code with caution.
+Create /etc/systemd/system/alto-s3-sync.timer:
+ini
+[Unit]
+Description=Run Alto S3 Sync every 2 minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+Unit=alto-s3-sync.service
+
+[Install]
+WantedBy=timers.target
+Use code with caution.
+Enable the timer:
+bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now alto-s3-sync.timer
+Use code with caution.
+
+3. Daily Routine with This Setup
+
+1. Start Driving: Turn on the Alto; your Pi 5 boots from the pass-through PD power bank and records 5-minute .mcap chunks onto the NVMe SSD.
+2. During the Drive: Every 2 minutes in the background, sync_to_s3.sh converts completed 5-minute .mcap chunks into .mf4 files inside /mnt/nvme/upload_queue/ and sees no home Wi-Fi, so it waits quietly.
+3. Park at Home: Within ~1–2 minutes of pulling into your driveway/parking spot, the Pi auto-joins YOUR_HOME_WIFI_NAME. Your 20,000mAh power bank keeps the Pi running for ~15–20 minutes after you switch off the car—plenty of time to push the day's ~10 GB of .mf4 files over your home broadband to AWS S3 Mumbai and clear the SSD.
+Would you like:
+1. A clean shutdown script that gracefully powers off the Raspberry Pi 5 once upload_queue is empty (so your power bank doesn't drain overnight after finishing the S3 upload)?
+2. The systemd auto-start service for alto_logger.launch.py so sensor recording starts automatically when you turn the ignition key?
