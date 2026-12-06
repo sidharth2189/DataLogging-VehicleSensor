@@ -64,20 +64,20 @@ Estimates include 18% Indian GST; assuming files are inspected within 3 days bef
 
 ### Step 1: Uninterruptible Power Chain
 
-#### 1. Plug the 65W Car Charger into the Alto’s 12V cigarette socket → connect to the 65W Pass-Through Power Bank → power the Raspberry Pi 5.
-#### 2. Why: Bridges the 8V voltage sag when cranking the Alto's starter motor and keeps the Pi alive for 20–30 minutes after parking to finish file conversion/uploads.
+1. Plug the 65W Car Charger into the Alto’s 12V cigarette socket → connect to the 65W Pass-Through Power Bank → power the Raspberry Pi 5.
+2. Why: Bridges the 8V voltage sag when cranking the Alto's starter motor and keeps the Pi alive for 20–30 minutes after parking to finish file conversion/uploads.
 
 
 ### Step 2: Front Bumper Radar Mounting
 
-#### 1. Mount the TI AWR1843BOOST inside the IP65 ABS box on M3 standoffs with silica gel packets inside, antenna facing flat against the plastic wall.
-#### 2. Remove the Alto's front bumper (4 bolts on top, 2 screws per wheel arch) and bolt/zip-tie the box to the lower metal cross-member behind the black plastic grille (away from the chrome Suzuki 'S' badge, which blocks 77 GHz waves) at ~40 cm height, parallel to the ground.
-#### 3. Route both 3m radar cables through the passenger-side firewall rubber grommet to the Pi 5.
+1. Mount the TI AWR1843BOOST inside the IP65 ABS box on M3 standoffs with silica gel packets inside, antenna facing flat against the plastic wall.
+2. Remove the Alto's front bumper (4 bolts on top, 2 screws per wheel arch) and bolt/zip-tie the box to the lower metal cross-member behind the black plastic grille (away from the chrome Suzuki 'S' badge, which blocks 77 GHz waves) at ~40 cm height, parallel to the ground.
+3. Route both 3m radar cables through the passenger-side firewall rubber grommet to the Pi 5.
 
 ### Step 3: Camera & GNSS Mounting
 
-#### 1. Stick the OAK-D Lite behind the interior rearview mirror inside the wiper sweep zone using 3M VHB tape; route the 2m USB 3.0 cable along the headliner and A-pillar to the Pi 5.
-#### 2. Place the magnetic GNSS antenna on the roof center (routed via the rear hatch rubber seal) and connect the GNSS module's USB and 1PPS pin → Pi 5 GPIO 18 (Pin 12).
+1. Stick the OAK-D Lite behind the interior rearview mirror inside the wiper sweep zone using 3M VHB tape; route the 2m USB 3.0 cable along the headliner and A-pillar to the Pi 5.
+2. Place the magnetic GNSS antenna on the roof center (routed via the rear hatch rubber seal) and connect the GNSS module's USB and 1PPS pin → Pi 5 GPIO 18 (Pin 12).
 
 ## 4. Time Synchronization Architecture (Radar ↔ Camera)
 Because neither sensor has a hardware trigger input wired together, both rely on the Raspberry Pi 5’s Linux system clock locked to GPS atomic time
