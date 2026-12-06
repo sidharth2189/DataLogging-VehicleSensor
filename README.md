@@ -2,7 +2,25 @@
 # DIY vehicle sensor data logging
 The document describes a standalone sensor (Camera and Radar) logging setup for 2005 Maruti Suzuki Alto in India (Zero Vehicle ECU/Signal Wiring) covering hardware, physical mounting, microsecond time synchronization, and a Store-and-Forward pipeline that produces synchronized ```.mf4``` files (from which ```.mcap``` file can be extracted anytime) and uploads them to AWS S3 at a Wi-Fi station.
 
-## 1. Hardware
+## 1. Directory structure
+DataLogging-VehicleSensor/
+├── README.md                     # Hardware BOM, mounting, and pipeline overview
+├── data_storage.md               # AWS S3 lifecycle and Pi sync guide
+├── LICENSE                       # MIT License
+├── config/
+│   └── oak_lite_sync.yaml        # OAK-D Lite and host-clock sync parameters
+├── launch/
+│   └── logger.launch.py          # Unified ROS 2 launch file
+├── scripts/
+│   ├── mcap_mf4_converter.py     # Bidirectional ROS 2 .mcap / ASAM MDF 4.10 converter
+│   ├── sync_to_s3.sh             # S3 conversion and upload script
+│   └── idle_shutdown.sh          # Safe auto-shutdown watchdog script
+└── systemd/
+    ├── sensor-logger.service     # Auto-starts logger on boot
+    ├── vehicle-s3-sync.*         # Timer and service units for S3 sync
+    └── idle-shutdown.*           # Timer and service units for power-off
+
+## 2. Hardware
 
 ### Sensors, compute and time sync
 | Item | Specification | Where to Buy | Approx. Cost (INR) |
@@ -39,7 +57,7 @@ With AWS S3, do not leave files in S3 Standard, or the monthly bill will snow-ba
 
 Estimates include 18% Indian GST; assuming files are inspected within 3 days before archiving and download <100 GB/month to stay inside AWS's free egress tier. Downloading 300 GB back to laptop in a single month would add ~₹2,000 in egress fees.
 
-## 2. Physical Installation Steps
+## 3. Physical Installation Steps
 
 ### Step 1: Uninterruptible Power Chain
 
@@ -58,7 +76,7 @@ Estimates include 18% Indian GST; assuming files are inspected within 3 days bef
 #### 1. Stick the OAK-D Lite behind the interior rearview mirror inside the wiper sweep zone using 3M VHB tape; route the 2m USB 3.0 cable along the headliner and A-pillar to the Pi 5.
 #### 2. Place the magnetic GNSS antenna on the roof center (routed via the rear hatch rubber seal) and connect the GNSS module's USB and 1PPS pin → Pi 5 GPIO 18 (Pin 12).
 
-## 3. Time Synchronization Architecture (Radar ↔ Camera)
+## 4. Time Synchronization Architecture (Radar ↔ Camera)
 Because neither sensor has a hardware trigger input wired together, both rely on the Raspberry Pi 5’s Linux system clock locked to GPS atomic time
 
 ### 1. GNSS 1PPS Clock Lock (gpsd + chrony)
@@ -134,7 +152,7 @@ ros2 launch depthai_ros_driver camera.launch.py \
 ```
 (Note: If you run ROS 2 Jazzy or newer DepthAI v3 driver builds, ```driver.launch.py``` is also available alongside ```camera.launch.py```)
 
-## 4. Data Pipeline: Recording → ```.mf4``` → AWS S3 → ```.mcap``` Extraction
+## 5. Data Pipeline: Recording → ```.mf4``` → AWS S3 → ```.mcap``` Extraction
 
 Verify both sensors are publishing and check their header timestamps before starting the bag.
 ```
@@ -211,5 +229,5 @@ When vehicle is parked at a Wi-Fi/Uploading station:
 ### Phase 4: Re-Extracting ```.mcap``` from ```.mf4``` in the Cloud/Workstation
 Because ```.mf4``` preserves the exact ```timestamp_ns, channel names, radar point arrays,``` and compressed camera frame payloads, anytime one needs an ```.mcap``` for Foxglove Studio or ROS 2 playback, run a simple Python script using ```asammdf + mcap (McapWriter)``` that reads the ```Radar_AWR1843``` and ```Camera_Forward_OAKD``` channel groups from the ```.mf4``` and writes them back out as ```sensor_msgs/PointCloud2``` and ```sensor_msgs/CompressedImage``` messages with identical timestamps.
 
-## 5. Data logging process
+## 6. Data logging process
 For regular data logging, refer [data storage](data_storage.md)
