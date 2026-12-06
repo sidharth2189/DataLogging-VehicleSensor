@@ -208,13 +208,13 @@ When vehicle is parked at a Wi-Fi/Uploading station:
 Because ```.mf4``` preserves the exact ```ROS timestamps, radar point arrays,``` and ```compressed MJPEG frames```, anytime one needs an ```.mcap``` for Foxglove Studio or ROS 2 playback, run a simple Python script using ```asammdf + mcap (McapWriter)``` that reads the ```Radar_AWR1843``` and ```Camera_Forward_OAKD``` channel groups from the ```.mf4``` and writes them back out as ```sensor_msgs/PointCloud2``` and ```sensor_msgs/CompressedImage``` messages with identical timestamps.
 
 ## 6. Data logging process
-For regular data logging, refer [```data storage```](data_storage.md)
+For regular data logging and automated AWS S3 Wi-Fi offloading, refer [```data storage```](data_storage.md)
 
 ## 7. How to run on the Raspberry Pi 5
 
 1. Clone the repository and execute the installer
 ```
-git clone https://github.com/home/pi/DataLogging-VehicleSensor
+git clone https://github.com /home/pi/DataLogging-VehicleSensor
 chmod +x /home/pi/DataLogging-VehicleSensor/scripts/install.sh
 /home/pi/DataLogging-VehicleSensor/scripts/install.sh
 ```
