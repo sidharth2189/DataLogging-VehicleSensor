@@ -84,18 +84,18 @@ Because neither sensor has a hardware trigger input wired together, both rely on
 
 ### 1. GNSS 1PPS Clock Lock (gpsd + chrony)
 
-#### 1. Enable the pps-gpio overlay on GPIO 18 in ```/boot/firmware/config.txt``` (reboot after adding).
+1. Enable the pps-gpio overlay on GPIO 18 in ```/boot/firmware/config.txt``` (reboot after adding).
 ```
 dtoverlay=pps-gpio,gpiopin=18
 ```
-#### 2. Configure chrony to discipline the Pi 5’s system clock using the GNSS module’s 1PPS (Pulse Per Second) hardware interrupt. This keeps the Pi’s wall clock accurate to within <10 microseconds.
+2. Configure chrony to discipline the Pi 5’s system clock using the GNSS module’s 1PPS (Pulse Per Second) hardware interrupt. This keeps the Pi’s wall clock accurate to within <10 microseconds.
 ```
 refclock PPS /dev/pps0 refid PPS precision 1e-7 lock NMEA
 refclock SHM 0 refid NMEA offset 0.100 precision 1e-3 noselect
 makestep 1.0 3
 ```
 
-#### 3. Verify Lock Status (run before every drive)
+3. Verify Lock Status (run before every drive)
 ```
 # bash
 chronyc sources -v
@@ -121,9 +121,10 @@ This configures the AWR1843BOOST with 3D elevation + Doppler velocity and stamps
 
 #### 2. Camera (```depthai_ros_driver```): Synchronizes the OAK-D internal clock with the host Pi 5 clock via USB offset calibration, stamping every H.265/MJPEG frame (```/oak/rgb/image_raw/compressed```) to the same timebase (~30 FPS).
 In the official Luxonis DepthAI ROS Driver, two critical parameters ensure tight timestamp alignment with your radar when ```chrony``` is disciplining the host clock:
-• ```i_get_base_device_timestamp```: false — Aligns DepthAI device timestamps directly to ROS host time.
-• ```i_update_ros_base_time_on_ros_msg```: true — Re-syncs the camera’s base offset whenever chrony steps or slews the Pi’s clock.
-• ```i_pipeline_type```: RGB — Disables stereo depth & onboard MobileNet AI to save USB bandwidth and prevent frame drops on the Pi 5
+
+1. ```i_get_base_device_timestamp```: false — Aligns DepthAI device timestamps directly to ROS host time.
+2. ```i_update_ros_base_time_on_ros_msg```: true — Re-syncs the camera’s base offset whenever chrony steps or slews the Pi’s clock.
+3. ```i_pipeline_type```: RGB — Disables stereo depth & onboard MobileNet AI to save USB bandwidth and prevent frame drops on the Pi 5
 
 ##### 1. Camera Sync Parameters [```config/oak_lite_sync.yaml```](config/oak_lite_sync.yaml)
 (Setting ```i_low_bandwidth```: true uses the OAK-D Lite’s hardware MJPEG encoder, publishing directly to ```/oak/rgb/image_raw/compressed``` without taxing the Pi 5 CPU).
