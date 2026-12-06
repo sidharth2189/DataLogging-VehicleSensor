@@ -3,7 +3,7 @@
 The document describes a standalone sensor (Camera and Radar) logging setup for 2005 Maruti Suzuki Alto in India (Zero Vehicle ECU/Signal Wiring) covering hardware, physical mounting, microsecond time synchronization, and a Store-and-Forward pipeline that produces synchronized ```.mf4``` files (from which ```.mcap``` file can be extracted anytime) and uploads them to AWS S3 at a Wi-Fi station.
 
 ## 1. Directory structure
-
+```
 .DataLogging-VehicleSensor/
 ├── README.md                     # Hardware BOM, mounting, and pipeline overview
 ├── data_storage.md               # AWS S3 lifecycle and Pi sync guide
@@ -20,6 +20,7 @@ The document describes a standalone sensor (Camera and Radar) logging setup for 
     ├── sensor-logger.service     # Auto-starts logger on boot
     ├── vehicle-s3-sync.*         # Timer and service units for S3 sync
     └── idle-shutdown.*           # Timer and service units for power-off
+```
 
 ## 2. Hardware
 
