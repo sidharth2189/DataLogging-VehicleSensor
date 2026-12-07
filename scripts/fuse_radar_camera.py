@@ -78,6 +78,11 @@ def project_radar_to_image(points_xyzvi: np.ndarray, T_cam_radar: np.ndarray, K:
     pts_cam = (T_cam_radar @ xyz_hom.T).T[:, :3]
 
     in_front = pts_cam[:, 2] > 0.5
+    
+    # Reject bumper self-reflections (< 1.0 m forward) and ground clutter (Z < -0.25 m below radar)
+    above_ground = (points_xyzvi[:, 0] > 1.0) & (points_xyzvi[:, 2] > -0.25)
+    points_xyzvi = points_xyzvi[above_ground]
+
     pts_cam = pts_cam[in_front]
     valid_pts = points_xyzvi[in_front]
 

@@ -34,6 +34,7 @@ DataLogging-VehicleSensor/
 ├── README.md                     # Hardware BOM, mounting, and pipeline overview
 ├── data_storage.md               # AWS S3 lifecycle and Pi sync guide
 ├── hardware.md                   # Hardware guide
+├── mount_radar.md                # Radar mount guide
 ├── LICENSE                       # MIT License
 ├── config/
 │   ├── oak_lite_sync.yaml        # OAK-D Lite (camera) and host-clock sync parameters
@@ -104,9 +105,11 @@ Estimates include 18% Indian GST; assuming files are inspected within 3 days bef
 
 ### Step 2: Front Bumper Radar Mounting
 
-1. Mount the TI AWR1843BOOST inside the IP65 ABS box on M3 standoffs with silica gel packets inside, antenna facing flat against the plastic wall.
-2. Remove the Alto's front bumper (4 bolts on top, 2 screws per wheel arch) and bolt/zip-tie the box to the lower metal cross-member behind the black plastic grille (away from the chrome Suzuki 'S' badge, which blocks 77 GHz waves) at ~40 cm height, parallel to the ground.
+1. Mount the `TI AWR1843BOOST` inside the IP65 ABS box on M3 standoffs with silica gel packets inside, antenna facing flat against the plastic wall.
+2. Remove the Alto's front bumper (4 bolts on top, 2 screws per wheel arch) and bolt/zip-tie the box to the lower metal cross-member behind the black plastic grille (away from the chrome Suzuki 'S' badge, which blocks `77 GHz` waves) at `~40 cm` height, parallel to the ground.
 3. Route both 3m radar cables through the passenger-side firewall rubber grommet to the Pi 5.
+
+For deatils, read [more](mount_radar.md).
 
 ### Step 3: Camera & GNSS Mounting
 

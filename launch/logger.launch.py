@@ -67,7 +67,7 @@ def generate_launch_description():
             '--y', '0.0',
             '--z', '0.85',
             '--roll', '0.0',
-            '--pitch', '0.0',
+            '--pitch', '-0.05',
             '--yaw', '0.0',
             '--frame-id', 'ti_mmwave_0',
             '--child-frame-id', 'oak_rgb_camera_optical_frame',
