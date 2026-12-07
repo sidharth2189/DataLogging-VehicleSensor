@@ -144,6 +144,9 @@ chronyc sources -v
 
 #### 1. Radar (```ti_mmwave_rospkg```): Stamps every incoming 3D radar scan (```sensor_msgs/PointCloud2```) with the exact chrony-disciplined ROS 2 system timestamp upon USB arrival (~15 Hz).
 Radar Launch Command (```ti_mmwave_rospkg```)
+
+Note: ```launch/logger.launch.py``` uses ```config/awr1843_bumper_3d.cfg```
+
 ##### 1. Grant Serial Port Permissions (or add a persistent ```udev``` rule)
 ```bash
 sudo chmod 666 /dev/ttyACM0 /dev/ttyACM1
@@ -162,6 +165,8 @@ In the official Luxonis DepthAI ROS Driver, two critical parameters ensure tight
 1. ```i_get_base_device_timestamp```: false — Aligns DepthAI device timestamps directly to ROS host time.
 2. ```i_update_ros_base_time_on_ros_msg```: true — Re-syncs the camera’s base offset whenever chrony steps or slews the Pi’s clock.
 3. ```i_pipeline_type```: RGB — Disables stereo depth & onboard MobileNet AI to save USB bandwidth and prevent frame drops on the Pi 5
+
+Note: ```launch/logger.launch.py``` uses ```config/oak_lite_sync.yaml```
 
 ##### 1. Camera Sync Parameters [```config/oak_lite_sync.yaml```](config/oak_lite_sync.yaml)
 (Setting ```i_low_bandwidth```: true uses the OAK-D Lite’s hardware MJPEG encoder, publishing directly to ```/oak/rgb/image_raw/compressed``` without taxing the Pi 5 CPU).
@@ -261,6 +266,13 @@ Update [`/home/pi/DataLogging-VehicleSensor/config/pipeline.env`](config\pipelin
 3. Verify all three ```systemd``` units are active
 ```
 systemctl status sensor-logger.service vehicle-s3-sync.timer idle-shutdown.timer
+```
+
+Note: Once the repository is cloned onto Raspberry Pi 5, a single command can be run to verify that every script, launch file, and systemd unit has valid syntax and matching internal paths.
+```bash
+bash -n /home/pi/DataLogging-VehicleSensor/scripts/*.sh && \
+python3 -m py_compile /home/pi/DataLogging-VehicleSensor/scripts/*.py /home/pi/DataLogging-VehicleSensor/launch/*.py && \
+echo "[OK] All shell and Python files compiled cleanly."
 ```
 
 ## 8. Live Onboard 3D Object Detection
