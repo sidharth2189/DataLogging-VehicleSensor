@@ -1,6 +1,8 @@
 
 # DIY vehicle sensor data logging
-The document describes a standalone sensor (Camera and Radar) logging setup for old cars (For e.g. a 2005 year model, Suzuki Alto with zero Vehicle ECU/Signal Wiring) covering hardware, physical mounting, microsecond time synchronization, and a Store-and-Forward pipeline that produces synchronized ```.mf4``` files (from which ```.mcap``` file can be extracted anytime) and uploads them to AWS S3 at a Wi-Fi station.
+The repository hosts a standalone sensor (Camera and Radar) logging setup for old cars (For e.g. a 2005 year model, Suzuki Alto) covering hardware, physical mounting, microsecond time synchronization, and a Store-and-Forward pipeline that produces synchronized ```.mf4``` files (from which ```.mcap``` file can be extracted anytime) and uploads them to AWS S3 at a Wi-Fi station. 
+
+Note: Standalone implies that no vehicle ECU/Signal wiring is needed as part of the exercise.
 
 ## Table of Contents
 - [1. Directory structure](#1-directory-structure)
