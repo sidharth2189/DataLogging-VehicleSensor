@@ -222,16 +222,16 @@ pip install asammdf mcap mcap-ros2-support numpy
 ### Phase 1. On-Road Recording (Crash-Safe ```.mcap``` Chunks)
 While driving, ROS 2 records both channels into 5-minute .mcap chunks (~700 MB each) onto the NVMe SSD so a sudden power cut never corrupts an entire trip. Refer early part of Section 5 for the command.
 
-### Phase 2: Edge Conversion to .mf4 (Separate Radar & Camera Channels)
+### Phase 2: Edge Conversion to `.mf4` (Separate Radar & Camera Channels)
 
 As each 5-minute `.mcap` chunk closes, `scripts/mcap_mf4_converter.py` (`mcap-ros2-support` + `asammdf`) generates a standardized ASAM MDF 4.10 (`.mf4`) file inside `/mnt/nvme/upload_queue/` containing two distinct channel groups synchronized to the master ROS timestamp:
 
 * **Channel Group 1 (`Radar_AWR1843`):** Stores `radar_point_count` (`uint32`) and `radar_xyzvi_bytes` (packed `float32` binary array of `[x, y, z, velocity, intensity]` per point, 20 bytes/point) at each scan timestamp.
-* **Channel Group 2 (`Camera_Forward_OAKD`):** Stores `camera_frame_size` (`uint32`) and `camera_mjpeg_bytes` (raw MJPEG compressed frame payload) at each frame timestamp.
+* **Channel Group 2 (`Camera_Forward_OAKD`):** Stores `camera_frame_size` (`uint32`) and `camera_mjpeg_bytes` (raw `MJPEG` compressed frame payload) at each frame timestamp.
 
 
 ### Phase 3: Station Upload to AWS S3 (ap-south-1 Mumbai)
-When vehicle is parked at a Wi-Fi/Uploading station:
+When the vehicle is parked at a Wi-Fi/Uploading station:
 1. A systemd service detects Wi-Fi connectivity and runs ```aws s3 mv /mnt/nvme/upload_queue/ s3://vehicle-logs/ --recursive``` (using multipart upload with automatic resume).
 2. Once S3 verifies checksum integrity, the local ```.mf4``` is deleted from the NVMe SSD.
 
@@ -239,7 +239,7 @@ When vehicle is parked at a Wi-Fi/Uploading station:
 Because ```.mf4``` preserves the exact ```ROS timestamps, radar point arrays,``` and ```compressed MJPEG frames```, anytime one needs an ```.mcap``` for Foxglove Studio or ROS 2 playback, run a simple Python script using ```asammdf + mcap (McapWriter)``` that reads the ```Radar_AWR1843``` and ```Camera_Forward_OAKD``` channel groups from the ```.mf4``` and writes them back out as ```sensor_msgs/PointCloud2``` and ```sensor_msgs/CompressedImage``` messages with identical timestamps.
 
 ## 6. Data logging process
-For regular data logging and automated AWS S3 Wi-Fi offloading, refer [```data storage```](data_storage.md)
+For regular data logging and automated AWS S3 Wi-Fi offloading, refer [```data_storage.md```](data_storage.md)
 
 ## 7. How to run on the Raspberry Pi 5
 The Raspberry Pi 5 acts as the central timekeeper, data recorder, edge converter, and automated Wi-Fi upload hub that bridges sensors to AWS S3 (cloud data storage). Read [more](hardware.md)
@@ -261,7 +261,7 @@ systemctl status sensor-logger.service vehicle-s3-sync.timer idle-shutdown.timer
 ```
 
 ## 8. Live Onboard 3D Object Detection
-When you switch ```i_pipeline_type``` to ```RGBD``` and ``i_nn_type`` to ```spatial``` in Luxonis DepthAI ROS Driver, the OAK-D Lite runs YOLO on its Myriad X VPU and publishes 3D object detections on ```/oak/nn/spatial_detections``` (```vision_msgs/msg/Detection3DArray```)
+When you switch ```i_pipeline_type``` to ```RGBD``` and ``i_nn_type`` to ```spatial``` in Luxonis DepthAI ROS Driver, the OAK-D Lite runs `YOLO` on its Myriad X VPU and publishes 3D object detections on ```/oak/nn/spatial_detections``` (```vision_msgs/msg/Detection3DArray```)
 
 Note that the relevant config file is [config/oak_lite_spatial_ai.yaml](config/oak_lite_spatial_ai.yaml)
 
@@ -277,19 +277,19 @@ ros2 launch depthai_ros_driver camera.launch.py \
 ros2 topic echo /oak/nn/spatial_detections
 ```
 
-(Note: Keep original [```config/oak_lite_sync.yaml```](config/oak_lite_sync.yaml) for regular driving logs—stereo depth + onboard YOLO consumes extra USB bandwidth and limits range to ~10 m, whereas offline fusion gives you full 100 m radar range).
+(Note: Keep original [```config/oak_lite_sync.yaml```](config/oak_lite_sync.yaml) for regular driving logs—stereo depth + onboard YOLO consumes extra USB bandwidth and limits range to `~10 m`, whereas offline fusion gives you full `100 m` radar range).
 
 ## 9. Offline Radar with Camera Projection Script
 [```fuse_radar_camera.py```](scripts/fuse_radar_camera.py) reads the Radar_AWR1843, Camera_Forward_OAKD, and TF_Static channel groups directly from any ```.mf4``` file created by [```scripts/mcap_mf4_converter.py```](scripts/mcap_mf4_converter.py), aligns timestamps, transforms 3D radar coordinates into the OAK-D optical frame, and projects them onto the video frames.
 
 Note: 
-1. You do not even need a printed checkerboard—every Luxonis OAK-D Lite is factory-calibrated, with its exact intrinsic matrix (fx, fy, cx, cy) and lens distortion coefficients stored inside its onboard EEPROM. You can extract those exact values.
+1. You do not even need a printed checkerboard—every Luxonis OAK-D Lite is factory-calibrated, with its exact intrinsic matrix (`fx, fy, cx, cy`) and lens distortion coefficients stored inside its onboard EEPROM. You can extract those exact values.
 
 2. While camera node (```logger.launch.py``` or ```sensor-logger.service```) is running, ```depthai_ros_driver``` automatically reads the EEPROM and publishes the matrix on ```/oak/rgb/camera_info```
 ```bash
 ros2 topic echo /oak/rgb/camera_info --once
 ```
-Look at the ```k```: field in the output (9 numbers in row-major order
+Look at the ```k```: field in the output (9 numbers in row-major order)
 ```k: [fx, 0.0, cx, 0.0, fy, cy, 0.0, 0.0, 1.0]```
 
 Map indices ```[0], [4], [2], [5]``` directly into ```K_OAKD_1080P```
@@ -318,6 +318,6 @@ python3 scripts/fuse_radar_camera.py drive_20261206_0_0.mf4 fused_yolo.mp4 --csv
 3. Structured Object Table (```--csv```): Exports a timestamped object list with ```class, confidence, x_dist_m, y_lat_m, and doppler_vel_mps``` ready for ADAS analytics or plotting.
 
 ### 4. Recommendation
-1. On the Road (```config/oak_lite_sync.yaml```): Keeps the OAK-D Lite focused purely on capturing clean 1080p / 30 FPS MJPEG video tightly synced to your chrony GPS clock, without wasting USB bandwidth or overheating the camera VPU on limited edge AI.
-2. Offline on Your Workstation (```scripts/fuse_radar_camera.py```): Runs a far more accurate ```YOLOv8``` model on your recorded ```.mf4``` frames and fuses those detections with the ```TI AWR1843BOOST``` radar's full 100m+ range and Doppler velocity.
+1. On the Road (```config/oak_lite_sync.yaml```): Keeps the OAK-D Lite focused purely on capturing clean `1080p` / `30` FPS MJPEG video tightly synced to your chrony GPS clock, without wasting USB bandwidth or overheating the camera VPU on limited edge AI.
+2. Offline on Your Workstation (```scripts/fuse_radar_camera.py```): Runs a far more accurate ```YOLOv8``` model on your recorded ```.mf4``` frames and fuses those detections with the ```TI AWR1843BOOST``` radar's full `100m+` range and Doppler velocity.
 
