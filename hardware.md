@@ -1,5 +1,7 @@
-The document describes choices made with regards to the onboard compute device and sensors.
-# Table of Contents
+# Harware
+The document describes the function of the onboard compute device and reasons the choice of sensors in the set up.
+
+## Table of Contents
 - [1. What the Raspberry Pi 5 does?](#1-what-the-raspberry-pi-5-does)
   - [1. Master Timekeeper (GNSS 1PPS Clock Sync)](#1-master-timekeeper-gnss-1pps-clock-sync)
   - [2. Sensor Host & ROS 2 Orchestrator](#2-sensor-host--ros-2-orchestrator)
