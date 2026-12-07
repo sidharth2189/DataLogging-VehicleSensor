@@ -33,6 +33,7 @@ Note: Standalone implies that no vehicle ECU/Signal wiring is needed as part of 
 DataLogging-VehicleSensor/
 ├── README.md                     # Hardware BOM, mounting, and pipeline overview
 ├── data_storage.md               # AWS S3 lifecycle and Pi sync guide
+├── hardware.md                   # Hardware guide
 ├── LICENSE                       # MIT License
 ├── config/
 │   ├── oak_lite_sync.yaml        # OAK-D Lite (camera) and host-clock sync parameters
