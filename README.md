@@ -44,12 +44,12 @@ DataLogging-VehicleSensor/
 │   ├── oak_lite_spatial_ai.yaml        # OAK-D Lite spatial AI config (additional, Not recommended)
 │   └── pipeline.env                    # Network: Shared Wi-Fi SSID, AWS S3 bucket, NVMe paths, and shutdown settings
 ├── launch/
-│   └── logger.launch.py                # Unified ROS 2 launch file
+│   └── logger.launch.py                # Unified ROS 2 launch file, dynamicaly loads sensor config files
 ├── scripts/
 │   ├── mcap_mf4_converter.py           # Bidirectional ROS 2 .mcap / ASAM MDF 4.10 converter
 │   ├── sync_to_s3.sh                   # S3 conversion and upload script
 │   ├── idle_shutdown.sh                # Safe auto-shutdown watchdog script
-│   ├── install.sh                      # One-command setup script for dependencies, NVMe folders, and systemd units
+│   ├── install.sh                      # One-command setup script for dependencies, NVMe folders, and enabling systemd units
 │   └── fuse_radar_camera.py            # Radar-camera projection script (additional and offline)
 └── systemd/
     ├── sensor-logger.service           # Auto-starts logger on boot
