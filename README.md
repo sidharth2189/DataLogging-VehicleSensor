@@ -31,27 +31,30 @@ Note: Standalone implies that no vehicle ECU/Signal wiring is needed as part of 
 ## 1. Directory structure
 ```
 DataLogging-VehicleSensor/
-├── README.md                     # Hardware BOM, mounting, and pipeline overview
-├── data_storage.md               # AWS S3 lifecycle and Pi sync guide
-├── hardware.md                   # Hardware guide
-├── mount_radar.md                # Radar mount guide
-├── LICENSE                       # MIT License
+├── README.md                           # Hardware BOM, mounting, and pipeline overview
+├── data_storage.md                     # AWS S3 lifecycle and Pi sync guide
+├── hardware.md                         # Hardware guide
+├── mount_radar.md                      # Radar mount guide
+├── config_radar.md                     # Radar configuration guide, to be used with ti_mmwave_rospkg
+├── LICENSE                             # MIT License
 ├── config/
-│   ├── oak_lite_sync.yaml        # OAK-D Lite (camera) and host-clock sync parameters
-│   ├── oak_lite_spatial_ai.yaml  # OAK-D Lite spatial AI config (additional, Not recommended)
-│   └── pipeline.env              # Shared Wi-Fi SSID, AWS S3 bucket, NVMe paths, and shutdown settings
+│   ├── awr1843_bumper_3d.cfg           # Radar config file to be used with ti_mmwave_rospkg (Default in launch/logger.launch.py)
+│   ├── awr1843_bumper_highway_3d.cfg   # Highway variant radar config file to be used with ti_mmwave_rospkg
+│   ├── oak_lite_sync.yaml              # OAK-D Lite (camera) and host-clock sync parameters (Default in launch/logger.launch.py)
+│   ├── oak_lite_spatial_ai.yaml        # OAK-D Lite spatial AI config (additional, Not recommended)
+│   └── pipeline.env                    # Shared Wi-Fi SSID, AWS S3 bucket, NVMe paths, and shutdown settings
 ├── launch/
-│   └── logger.launch.py          # Unified ROS 2 launch file
+│   └── logger.launch.py                # Unified ROS 2 launch file
 ├── scripts/
-│   ├── mcap_mf4_converter.py     # Bidirectional ROS 2 .mcap / ASAM MDF 4.10 converter
-│   ├── sync_to_s3.sh             # S3 conversion and upload script
-│   ├── idle_shutdown.sh          # Safe auto-shutdown watchdog script
-│   ├── install.sh                # One-command setup script for dependencies, NVMe folders, and systemd units
-│   └── fuse_radar_camera.py      # Radar-camera projection script (additional and offline)
+│   ├── mcap_mf4_converter.py           # Bidirectional ROS 2 .mcap / ASAM MDF 4.10 converter
+│   ├── sync_to_s3.sh                   # S3 conversion and upload script
+│   ├── idle_shutdown.sh                # Safe auto-shutdown watchdog script
+│   ├── install.sh                      # One-command setup script for dependencies, NVMe folders, and systemd units
+│   └── fuse_radar_camera.py            # Radar-camera projection script (additional and offline)
 └── systemd/
-    ├── sensor-logger.service     # Auto-starts logger on boot
-    ├── vehicle-s3-sync.*         # Timer and service units for S3 sync
-    └── idle-shutdown.*           # Timer and service units for power-off
+    ├── sensor-logger.service           # Auto-starts logger on boot
+    ├── vehicle-s3-sync.*               # Timer and service units for S3 sync
+    └── idle-shutdown.*                 # Timer and service units for power-off
 ```
 
 1. ```README.md``` & ```data_storage.md```: Includes a full Table of Contents, hardware BOM, physical mounting steps, 1PPS GNSS time sync, Store-and-Forward ```.mcap → .mf4``` → AWS S3 pipeline, live spatial AI reference, and offline YOLOv8 + radar fusion guide.
