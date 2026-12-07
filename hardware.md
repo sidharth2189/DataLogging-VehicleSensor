@@ -13,7 +13,7 @@ The document describes the function of the onboard compute device and reasons th
     - [1. Existing Indian-Market Car Cameras Are Difficult for DIY Logging.](#1-existing-indian-market-car-cameras-are-difficult-for-diy-logging)
     - [2. Comparison with Production Automotive Cameras](#2-comparison-with-production-automotive-cameras)
   - [2. Radar](#2-radar)
-    - [1. Why Production Indian-Market Radars Cannot Run Standalone](#1--why-production-indian-market-radars-cannot-run-standalone)
+    - [1. Why Production Indian-Market Radars Cannot Run Standalone](#1-why-production-indian-market-radars-cannot-run-standalone)
     - [2. Comparison with Production Automotive Radars](#2-comparison-with-production-automotive-radars)
 
 

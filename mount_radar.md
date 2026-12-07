@@ -16,6 +16,8 @@ You can suppress most ground clutter and bumper self-reflections directly on the
 ```text
 cfarFovCfg -1 0 1.0 100.0
 ```
+`config/awr1843_bumper_3d.cfg` uses `1.0 60.0` (urban) while `config/awr1843_bumper_highway_3d.cfg` uses `2.0 100.0` (highway).
+
 (Direction `0` = range in meters; ignores anything closer than `1.0 m`).
 
 2. Trim the Lower Elevation Angle (`aoaFovCfg`): Restrict the vertical angle-of-arrival window so downward-pointing ground returns below `-5°` are filtered out on-chip:
@@ -38,9 +40,10 @@ Because the `AWR1843BOOST` measures 3D elevation (`z`), any reflection coming fr
 
 Add a simple height and range gate inside `project_radar_to_image()` in `scripts/fuse_radar_camera.py` right after `in_front = pts_cam[:, 2] > 0.5`:
 ```python
-# Reject bumper self-reflections (< 1.0 m forward) and ground clutter (Z < -0.25 m below radar)
-above_ground = (points_xyzvi[:, 0] > 1.0) & (points_xyzvi[:, 2] > -0.25)
-points_xyzvi = points_xyzvi[above_ground]
+# Combine forward-camera check with bumper (>1.0 m) and ground-clutter (Z > -0.25 m) gates
+valid_mask = (pts_cam[:, 2] > 0.5) & (points_xyzvi[:, 0] > 1.0) & (points_xyzvi[:, 2] > -0.25)
+pts_cam = pts_cam[valid_mask]
+valid_pts = points_xyzvi[valid_mask]
 ```
 1. Keeping `z > -0.25 m` (when mounted at `0.40 m` height) discards returns within `15 cm` of the asphalt (manhole covers, speed bumps, road texture) while keeping vehicle bumpers, wheels, motorbikes, and pedestrians intact.
 2. Update the `pitch` value in `launch/logger.launch.py` (`--pitch` in radians, e.g., `-0.05` rad for `~3°` upward tilt) if you physically tilt the radar upward so your 3D-to-2D camera projection stays aligned.

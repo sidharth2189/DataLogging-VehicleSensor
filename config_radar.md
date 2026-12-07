@@ -20,7 +20,7 @@ The document reasons the parameters used in the Ready-to-use radar configuration
 
 To extend the `TI AWR1843BOOST` detection range to `100 meters` for expressway driving, the chirp frequency slope (`freqSlopeConst`) in `profileCfg` is lowered from `12 MHz/µs` to `7.5 MHz/µs`, and the sampling rate is paired with an `85 µs` ramp time.
 
-| Parameter | awr1843_bumper_3d.cfg (Urban) | awr1843_highway_3d.cfg (Expressway) |	Why It Changed for Highways |
+| Parameter | awr1843_bumper_3d.cfg (Urban) | awr1843_bumper_highway_3d.cfg (Expressway) |	Why It Changed for Highways |
 | --- | --- | --- | --- |
 | Max Detection Range |	60.0 m | 100.0 m | Lower chirp slope (7.5 MHz/µs) stretches the beat frequency to see 100 m ahead. |
 | Range Resolution | ~0.24 m | ~0.39 m | Slightly wider range bins trade close-up detail for longer reach. |
