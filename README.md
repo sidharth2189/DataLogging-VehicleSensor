@@ -236,6 +236,7 @@ Because ```.mf4``` preserves the exact ```ROS timestamps, radar point arrays,```
 For regular data logging and automated AWS S3 Wi-Fi offloading, refer [```data storage```](data_storage.md)
 
 ## 7. How to run on the Raspberry Pi 5
+The Raspberry Pi 5 acts as the central timekeeper, data recorder, edge converter, and automated Wi-Fi upload hub that bridges sensors to AWS S3 (cloud data storage). Read [more](hardware.md)
 
 1. Clone the repository and execute the installer
 ```
