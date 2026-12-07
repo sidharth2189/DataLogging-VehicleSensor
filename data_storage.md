@@ -3,6 +3,15 @@
 This guide configures your **Raspberry Pi 5** (mounted inside your vehicle) to automatically convert 5-minute `.mcap` sensor chunks into **ASAM MDF 4.10 (`.mf4`)** files on the road and upload them to **AWS S3 (`ap-south-1` Mumbai)** whenever you park at home and connect to your Wi-Fi.
 
 ---
+
+## Prerequiste
+The below hardware/OS item set-up (refer [`README.md`](/README.md)) need to be completed first, so the automated services work seamlessly on boot.
+1. Base ROS 2 & Sensor Drivers Installed: Ubuntu (22.04/24.04) with ROS 2 (`humble` or `jazzy`), `depthai_ros_driver` (for the OAK-D Lite), and `ti_mmwave_rospkg` compiled in `/home/pi/ros2_ws`.
+2. 1TB NVMe SSD Mounted at `/mnt/nvme`: Format and mount your PCIe NVMe SSD at `/mnt/nvme` in `/etc/fstab` before running `scripts/install.sh` (otherwise `/mnt/nvme/staging` will write to your microSD card instead of the NVMe drive).
+3. GNSS 1PPS & `chrony` Configured (`README.md` Section 4.1): Add `dtoverlay=pps-gpio,gpiopin=18` to `/boot/firmware/config.txt` and configure `gpsd + chrony so chronyc sources -v` locks onto `#* PPS`.
+4. Persistent Radar USB Permissions: Add user `pi` to the `dialout` group once (`sudo usermod -aG dialout pi` and reboot) so [`sensor-logger.service`](systemd\sensor-logger.service) can open `/dev/ttyACM0` and `/dev/ttyACM1` automatically on boot without needing manual `sudo chmod 666`.
+5. Physical Mounting & Extrinsic Offsets: Mount the sensors in your vehicle, update `tf_x, tf_y, tf_z` in [`launch/logger.launch`](launch/logger.launch.py) to match your measured radar-to-camera distances, and copy the OAK-D Lite's `K_OAKD_1080P` matrix from `/oak/rgb/camera_info` into `scripts/fuse_radar_camera.py` when you run offline fusion.
+
 ## Table of Contents
 
 - [1. Architecture Overview](#architecture-overview)
@@ -33,7 +42,7 @@ This guide configures your **Raspberry Pi 5** (mounted inside your vehicle) to a
 ### Step 2.1: Create the S3 Bucket
 1. Open **AWS S3** → **Create bucket**.
 2. **Region:** Select **Asia Pacific (Mumbai) `ap-south-1`** for lowest latency and fastest uploads from India.
-3. **Bucket Name:** Create `vehicle-logs` (or a globally unique name like `vehicle-logs-2026`, updating `S3_BUCKET` in [scripts/sync_to_s3.sh](scripts/sync_to_s3.sh) to match).
+3. **Bucket Name:** Create `vehicle-logs` (or a globally unique name like `vehicle-logs-2026`, updating `S3_BUCKET` in [```config/pipeline.env```](config\pipeline.env) to match).
 4. Keep **Block all public access** enabled and create the bucket.
 
 ### Step 2.2: Add a 3-Day Glacier Deep Archive Lifecycle Rule

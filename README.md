@@ -36,6 +36,7 @@ DataLogging-VehicleSensor/
 ├── hardware.md                         # Hardware guide
 ├── mount_radar.md                      # Radar mount guide
 ├── config_radar.md                     # Radar configuration guide, to be used with ti_mmwave_rospkg
+├── checklist.md                        # Pre-Drive checklist
 ├── LICENSE                             # MIT License
 ├── config/
 │   ├── awr1843_bumper_3d.cfg           # Radar config file to be used with ti_mmwave_rospkg (Default in launch/logger.launch.py)
@@ -336,3 +337,5 @@ python3 scripts/fuse_radar_camera.py drive_20261206_0_0.mf4 fused_yolo.mp4 --csv
 1. On the Road (```config/oak_lite_sync.yaml```): Keeps the OAK-D Lite focused purely on capturing clean `1080p` / `30` FPS MJPEG video tightly synced to your chrony GPS clock, without wasting USB bandwidth or overheating the camera VPU on limited edge AI.
 2. Offline on Your Workstation (```scripts/fuse_radar_camera.py```): Runs a far more accurate ```YOLOv8``` model on your recorded ```.mf4``` frames and fuses those detections with the ```TI AWR1843BOOST``` radar's full `100m+` range and Doppler velocity.
 
+## 10. Pre-drive verification checklist
+Before hitting the road, the a verification of [checklist](/checklist.md) may be done.
