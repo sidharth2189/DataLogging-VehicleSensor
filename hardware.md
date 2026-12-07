@@ -1,12 +1,12 @@
 The document describes choices made with regards to the onboard compute device and sensors.
 # Table of Contents
-- [What the Raspberry Pi 5 does?](#what-the-raspberry-pi-5-does)
+- [1. What the Raspberry Pi 5 does?](#1-what-the-raspberry-pi-5-does)
   - [1. Master Timekeeper (GNSS 1PPS Clock Sync)](#1-master-timekeeper-gnss-1pps-clock-sync)
   - [2. Sensor Host & ROS 2 Orchestrator](#2-sensor-host--ros-2-orchestrator)
   - [3. Crash-Safe NVMe Data Recorder](#3-crash-safe-nvme-data-recorder)
   - [4. Edge Format Converter (.mcap → .mf4)](#4-edge-format-converter-mcap--mf4)
   - [5. Automated Wi-Fi Offloader & Power Manager](#5-automated-wi-fi-offloader--power-manager)
-- [Choice of sensors](#choice-of-sensors)
+- [2. Choice of sensors](#2-choice-of-sensors)
   - [1. Camera](#1-camera)
     - [1. Existing Indian-Market Car Cameras Are Difficult for DIY Logging.](#1-existing-indian-market-car-cameras-are-difficult-for-diy-logging)
     - [2. Comparison with Production Automotive Cameras](#2-comparison-with-production-automotive-cameras)
@@ -15,7 +15,7 @@ The document describes choices made with regards to the onboard compute device a
     - [2. Comparison with Production Automotive Radars](#2-comparison-with-production-automotive-radars)
 
 
-## What the Raspberry Pi 5 does?
+## 1. What the Raspberry Pi 5 does?
 ### 1. Master Timekeeper (GNSS 1PPS Clock Sync)
 
 1. Why it matters: The radar and camera do not have a physical trigger wire connecting them, so their data can only be fused if both use the exact same clock.
@@ -42,7 +42,7 @@ The document describes choices made with regards to the onboard compute device a
 2. Auto-Upload: `sync_to_s3.sh` detects your `HOME_WIFI_SSID`, pushes all queued `.mf4` files to AWS S3 (`s3://vehicle-logs`) with checksum verification, and clears the NVMe queue once S3 confirms receipt.
 3. Clean Auto-Shutdown: Once both local folders are empty, [`idle-shutdown.timer`](scripts/idle_shutdown.sh) cleanly stops the ROS 2 logger (so the final partial `.mcap` file closes properly), flushes that last chunk to S3, and shuts down the Pi so your power bank goes to sleep instead of draining overnight.
 
-## Choice of sensors
+## 2. Choice of sensors
 
 ### 1. Camera
 #### 1. Existing Indian-Market Car Cameras Are Difficult for DIY Logging.
