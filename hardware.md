@@ -1,4 +1,4 @@
-# Harware
+# Hardware
 The document describes the function of the onboard compute device and reasons the choice of sensors in the set up.
 
 ## Table of Contents
