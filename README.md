@@ -42,7 +42,7 @@ DataLogging-VehicleSensor/
 │   ├── awr1843_bumper_highway_3d.cfg   # Highway variant radar config file to be used with ti_mmwave_rospkg
 │   ├── oak_lite_sync.yaml              # OAK-D Lite (camera) and host-clock sync parameters (Default in launch/logger.launch.py)
 │   ├── oak_lite_spatial_ai.yaml        # OAK-D Lite spatial AI config (additional, Not recommended)
-│   └── pipeline.env                    # Shared Wi-Fi SSID, AWS S3 bucket, NVMe paths, and shutdown settings
+│   └── pipeline.env                    # Network: Shared Wi-Fi SSID, AWS S3 bucket, NVMe paths, and shutdown settings
 ├── launch/
 │   └── logger.launch.py                # Unified ROS 2 launch file
 ├── scripts/
@@ -58,7 +58,7 @@ DataLogging-VehicleSensor/
 ```
 
 1. ```README.md``` & ```data_storage.md```: Includes a full Table of Contents, hardware BOM, physical mounting steps, 1PPS GNSS time sync, Store-and-Forward ```.mcap → .mf4``` → AWS S3 pipeline, live spatial AI reference, and offline YOLOv8 + radar fusion guide.
-2. Centralized Configuration (```config/```): Separates camera sync parameters (```oak_lite_sync.yaml```), optional onboard AI (```oak_lite_spatial_ai.yaml```), and shared Wi-Fi/S3/NVMe settings (```pipeline.env```).
+2. Centralized Configuration (```config/```): Separates radar config (`awr1843_bumper_3d.cfg`), camera sync parameters (```oak_lite_sync.yaml```), optional onboard camera AI (```oak_lite_spatial_ai.yaml```), and shared Wi-Fi/S3/NVMe settings (```pipeline.env```).
 3. End-to-End Automation (```launch/, scripts/, systemd/```): Covers one-command setup (```install.sh```), boot-time ROS 2 recording (```sensor-logger.service + logger.launch.py```), edge ```.mf4``` conversion and Wi-Fi S3 sync (```sync_to_s3.sh + mcap_mf4_converter.py```), graceful power-off (```idle_shutdown.sh```), and offline 3D object fusion (```fuse_radar_camera.py```)
 
 ## 2. Hardware
