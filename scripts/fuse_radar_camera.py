@@ -77,14 +77,10 @@ def project_radar_to_image(points_xyzvi: np.ndarray, T_cam_radar: np.ndarray, K:
     xyz_hom = np.hstack([points_xyzvi[:, :3], np.ones((len(points_xyzvi), 1), dtype=np.float32)])
     pts_cam = (T_cam_radar @ xyz_hom.T).T[:, :3]
 
-    in_front = pts_cam[:, 2] > 0.5
-    
-    # Reject bumper self-reflections (< 1.0 m forward) and ground clutter (Z < -0.25 m below radar)
-    above_ground = (points_xyzvi[:, 0] > 1.0) & (points_xyzvi[:, 2] > -0.25)
-    points_xyzvi = points_xyzvi[above_ground]
-
-    pts_cam = pts_cam[in_front]
-    valid_pts = points_xyzvi[in_front]
+    # Combine forward-camera check with bumper (>1.0 m) and ground-clutter (Z > -0.25 m) gates
+    valid_mask = (pts_cam[:, 2] > 0.5) & (points_xyzvi[:, 0] > 1.0) & (points_xyzvi[:, 2] > -0.25)
+    pts_cam = pts_cam[valid_mask]
+    valid_pts = points_xyzvi[valid_mask]
 
     if len(pts_cam) == 0:
         return np.empty((0, 2), dtype=int), np.empty((0, 5), dtype=np.float32)
