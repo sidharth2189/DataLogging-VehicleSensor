@@ -68,11 +68,11 @@ DataLogging-VehicleSensor/
 | Item | Specification | Where to Buy | Approx. Cost (INR) |
 | --- | --- | --- | --- |
 | Radar |	Texas Instruments AWR1843BOOST (77 GHz 3D mmWave, outputs X/Y/Z + Velocity over USB) | Mouser India/Element14 |	₹45,000 |
-| Forward Camera |	Luxonis OAK-D Lite (USB 3.0, onboard H.265 compression) |	Robu.in/Thingbits |	₹18,000 |
-| Compute Board |	Raspberry Pi 5 (8GB RAM) + Official 27W Power Supply + Active Cooler |	Robu.in / Silverline | ₹10,500 |
-| Storage Adapter |	Raspberry Pi 5 PCIe to M.2 NVMe HAT (Waveshare / Pimoroni) |	Robu.in / Amazon.in | ₹1800 |
-| Local NVMe Buffer |	1TB M.2 2280 NVMe SSD (Crucial P3 / WD Blue SN580) |	Amazon.in / MDComputers |	₹5,500 |
-| GNSS Time Sync |	u-blox NEO-M8T / ZED-F9P Breakout Board with 1PPS Pin + Magnetic Roof Antenna |	Robu.in / Evelta |	₹6,500 |
+| Forward Camera |	Luxonis OAK-D Lite (USB 3.0, onboard H.265 compression) |	Robu.in/Thingbits |	₹38,000 |
+| Compute Board |	Raspberry Pi 5 (8GB RAM) + Official 27W Power Supply + Active Cooler |	Robu.in / Silverline | ₹25,000 |
+| Storage Adapter |	Raspberry Pi 5 PCIe to M.2 NVMe HAT (Waveshare / Pimoroni) |	Robu.in / Amazon.in | ₹2000 |
+| Local NVMe Buffer |	1TB M.2 2280 NVMe SSD (Crucial P3 / WD Blue SN580) |	Amazon.in / MDComputers |	₹20,000 |
+| GNSS Time Sync |	u-blox NEO-M8T / ZED-F9P Breakout Board with 1PPS Pin + Magnetic Roof Antenna |	Robu.in / Evelta |	₹24,000 |
 
 ### Mounting, Weatherproofing & Cables
 | Item | Specification | Where to Buy | Approx. Cost (INR) |
@@ -80,11 +80,11 @@ DataLogging-VehicleSensor/
 | Radar Enclosure |	IP65 ABS Plastic Junction Box (~150×110×70 mm, solid non-metallic lid) + PG9 Cable Gland + Silica Gel Sachets + M3 Standoff Kit | Robu.in / Amazon.in |	₹750 |
 | Bumper Brackets |	UV-Resistant Nylon Zip Ties (300mm) + 2-inch Slotted Aluminum L-Brackets | 	Amazon.in / Hardware Shop |	₹250 |
 | Camera Mount | GoPro Adhesive Windshield Mount + 1/4"-20 Tripod Adapter + 3M VHB Heat-Resistant Tape | 	Amazon.in |	₹750 |
-| Radar Cables | 3m USB 2.0 A-to-Micro-USB Cable (data) + 3m USB-to-5V Barrel Jack (5.5×2.1mm) (RF power) | Amazon.in / Robu.in |	₹600 |
-| Camera & Sync Cables | 2m USB 3.0 A-to-USB-C Braided Cable + Female-to-Female Jumper Wires (for GNSS 1PPS to Pi GPIO) | Amazon.in / Robu.in |	₹550 |
+| Radar Cables | 3m USB 2.0 A-to-Micro-USB Cable (data) + 3m USB-to-5V Barrel Jack (5.5×2.1mm) (RF power) | Amazon.in / Robu.in |	₹700 |
+| Camera & Sync Cables | 2m USB 3.0 A-to-USB-C Braided Cable + Female-to-Female Jumper Wires (for GNSS 1PPS to Pi GPIO) | Amazon.in / Robu.in |	₹600 |
 | Power & Routing | 20,000mAh 65W PD Pass-Through Power Bank + 65W Car Charger + Adhesive Cable Clips | Amazon.in / Flipkart |	₹4,550 |
 
-##### Total Estimated Cost: ~₹94,750
+##### Total Estimated Cost: ~₹1,62,300
 
 ### Cloud storage (Recurring cost)
 At 1 hour per day (30 hours/month), the vehicle logger will generate roughly 300 GB of ```.mf4``` files every single month (~3.6 TB per year) at ~10 GB/hour.
