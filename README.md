@@ -309,7 +309,7 @@ ros2 launch depthai_ros_driver camera.launch.py \
 ros2 topic echo /oak/nn/spatial_detections
 ```
 
-(Note: Keep original [```config/oak_lite_sync.yaml```](config/oak_lite_sync.yaml) for regular driving logs—stereo depth + onboard YOLO consumes extra USB bandwidth and limits range to `~10 m`, whereas offline fusion gives you full `100 m` radar range).
+(Suggestion: Keep original [```config/oak_lite_sync.yaml```](config/oak_lite_sync.yaml) for regular driving logs—stereo depth + onboard YOLO consumes extra USB bandwidth and limits range to `~10 m`, whereas offline fusion gives you full `100 m` radar range).
 
 ## 9. Offline Radar with Camera Projection Script
 [```fuse_radar_camera.py```](scripts/fuse_radar_camera.py) reads the Radar_AWR1843, Camera_Forward_OAKD, and TF_Static channel groups directly from any ```.mf4``` file created by [```scripts/mcap_mf4_converter.py```](scripts/mcap_mf4_converter.py), aligns timestamps, transforms 3D radar coordinates into the OAK-D optical frame, and projects them onto the video frames.
