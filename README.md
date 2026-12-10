@@ -100,7 +100,7 @@ Considering the above observation, the following may be regarded as the purpose 
 
 Note:
 1. Geography-related regulations need to be followed.
-2. The intent applies for noth, commercial and passenger vehicles.
+2. The intent applies for both, commercial and passenger vehicles.
 
 ### Cloud storage (Recurring cost)
 At 1 hour per day (30 hours/month), the vehicle logger will generate roughly 300 GB of ```.mf4``` files every single month (~3.6 TB per year) at ~10 GB/hour.
