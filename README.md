@@ -85,6 +85,16 @@ DataLogging-VehicleSensor/
 | Power & Routing | 20,000mAh 65W PD Pass-Through Power Bank + 65W Car Charger + Adhesive Cable Clips | Amazon.in / Flipkart |	₹4,550 |
 
 ##### Total Estimated Cost: ~₹1,62,300
+In 2026,
+1. That is well above 20% of the price of one of the top selling cars (no ADAS support) in a high volume automotive consumer market like India where car ownership per capita remains relatively low.
+2. The ratio of the price of one of the top selling car to the reported annual average salaried worker's earnings in India is 1.8-4.3 times. In comparison, that is 0.5-0.7 times in Germany.
+
+#### Remark on Purpose
+Considering the above observation, the following may be considered the purpose of the exercise.
+1. Enabling access to DIY perception to help penetrate safe mobility, especially in geographies with
+  1. a considerable share of older and/or safety-unequipped vehicles in the market, owing to historical disparity in access to urban mobility.
+  2. large scale, cost sensitive markets with lesser push for safety regulation (For e.g. BNCAP).
+2. Enabling crowdsourced contextual scenario cataloguing. (An edge case in a region might be a norm in another, for e.g. urban low speed cut-in without lane markers in heterogenous, dense traffic.)
 
 ### Cloud storage (Recurring cost)
 At 1 hour per day (30 hours/month), the vehicle logger will generate roughly 300 GB of ```.mf4``` files every single month (~3.6 TB per year) at ~10 GB/hour.
