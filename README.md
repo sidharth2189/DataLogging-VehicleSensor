@@ -99,8 +99,8 @@ Considering the above observation, the following may be regarded as the purpose 
 2. Enabling crowdsourced contextual scenario cataloguing. (An edge case in a region might be a norm in another, for e.g. urban low speed cut-in without lane markers in heterogenous, dense traffic.). This provides data for addressing concerns in unsafe scenario arising out of local infrastructure and driving behavior/pattern.
 
 Note:
-1. Geography-related regulations need to be followed.
-2. The intent applies for both, commercial and passenger vehicles.
+1. Geography-related regulation and manufacturer-advised usage need to be adhered.
+2. The intent applies to both, commercial and passenger vehicles.
 
 ### Cloud storage (Recurring cost)
 At 1 hour per day (30 hours/month), the vehicle logger will generate roughly 300 GB of ```.mf4``` files every single month (~3.6 TB per year) at ~10 GB/hour.
