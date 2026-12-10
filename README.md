@@ -93,7 +93,7 @@ Considering the above observation, the following may be regarded as the purpose 
 1. Enabling access to DIY perception to help penetrate safe mobility, especially in geographies with
       1. a considerable share of older and/or safety-unequipped vehicles in the market, owing to historical disparity in access to urban mobility.
       2. large scale, cost sensitive markets with lesser push for safety regulation (For e.g. BNCAP).
-2. Enabling crowdsourced contextual scenario cataloguing. (An edge case in a region might be a norm in another, for e.g. urban low speed cut-in without lane markers in heterogenous, dense traffic.)
+2. Enabling crowdsourced contextual scenario cataloguing. (An edge case in a region might be a norm in another, for e.g. urban low speed cut-in without lane markers in heterogenous, dense traffic.). This provides data for addressing concerns in unsafe scenario arising out of local infrastructure and driving behavior/pattern.
 
 ### Cloud storage (Recurring cost)
 At 1 hour per day (30 hours/month), the vehicle logger will generate roughly 300 GB of ```.mf4``` files every single month (~3.6 TB per year) at ~10 GB/hour.
