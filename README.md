@@ -4,7 +4,7 @@ The repository hosts a standalone sensor (Camera and Radar) logging setup for ol
 
 Note: Standalone implies that no vehicle ECU/Signal wiring is needed as part of the exercise.
 
-## Table of Contents
+## Contents
 - [1. Directory structure](#1-directory-structure)
 - [2. Hardware](#2-hardware)
   - [Sensors, compute and time sync](#sensors-compute-and-time-sync)
