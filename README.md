@@ -86,7 +86,7 @@ DataLogging-VehicleSensor/
 
 ##### Total Estimated Cost: ~₹1,62,300
 In 2026,
-1. That is well above 20% of the price of one of the top selling cars (no ADAS support) in a high volume automotive consumer market like India where car ownership per capita remains relatively low (atleast more than 10 times lower than Germany).
+1. That is well above 20% of the price of one of the top selling cars (no ADAS support) in a high volume automotive consumer market like India where car ownership per capita remains relatively low (more than 15 times lower than Germany in 2024 ([ref](https://en.wikipedia.org/wiki/List_of_countries_and_territories_by_motor_vehicles_per_capita))).
 2. The ratio of the price of one of the top selling car to the reported annual average salaried worker's full time gross pay in India is 1.8-4.3 times ([ref](https://medium.com/@sanjeevdigital3007/average-income-by-age-in-india-2026-all-classes-239eff6314f4)). In comparison, that is 0.5-0.7 times in Germany ([ref](https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/04/PD26_113_621.html)).
 
 ##### Remark on Purpose
