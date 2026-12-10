@@ -92,8 +92,8 @@ In 2026,
 ##### Remark on Purpose
 Considering the above observation, the following may be considered the purpose of the exercise.
 1. Enabling access to DIY perception to help penetrate safe mobility, especially in geographies with
-  1. a considerable share of older and/or safety-unequipped vehicles in the market, owing to historical disparity in access to urban mobility.
-  2. large scale, cost sensitive markets with lesser push for safety regulation (For e.g. BNCAP).
+      1. a considerable share of older and/or safety-unequipped vehicles in the market, owing to historical disparity in access to urban mobility.
+      2. large scale, cost sensitive markets with lesser push for safety regulation (For e.g. BNCAP).
 2. Enabling crowdsourced contextual scenario cataloguing. (An edge case in a region might be a norm in another, for e.g. urban low speed cut-in without lane markers in heterogenous, dense traffic.)
 
 ### Cloud storage (Recurring cost)
