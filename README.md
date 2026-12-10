@@ -89,7 +89,7 @@ In 2026,
 1. That is well above 20% of the price of one of the top selling cars (no ADAS support) in a high volume automotive consumer market like India where car ownership per capita remains relatively low.
 2. The ratio of the price of one of the top selling car to the reported annual average salaried worker's earnings in India is 1.8-4.3 times. In comparison, that is 0.5-0.7 times in Germany.
 
-#### Remark on Purpose
+##### Remark on Purpose
 Considering the above observation, the following may be considered the purpose of the exercise.
 1. Enabling access to DIY perception to help penetrate safe mobility, especially in geographies with
   1. a considerable share of older and/or safety-unequipped vehicles in the market, owing to historical disparity in access to urban mobility.
