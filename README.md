@@ -84,7 +84,7 @@ DataLogging-VehicleSensor/
 | Camera & Sync Cables | 2m USB 3.0 A-to-USB-C Braided Cable + Female-to-Female Jumper Wires (for GNSS 1PPS to Pi GPIO) | Amazon.in / Robu.in |	₹600 |
 | Power & Routing | 20,000mAh 65W PD Pass-Through Power Bank + 65W Car Charger + Adhesive Cable Clips | Amazon.in / Flipkart |	₹4,550 |
 
-##### Total Estimated Cost: ~₹1,62,300
+##### Total Estimated Cost: ~1,62,300 INR (~1700 EUR)
 1. In 2026, that is well above 20% of the price of one of the top selling cars (no ADAS support) in a high volume automotive consumer market like India where car ownership per capita remains relatively low (more than 15 times lower than Germany in 2024 ([ref](https://en.wikipedia.org/wiki/List_of_countries_and_territories_by_motor_vehicles_per_capita))).
 2. In 2025, the ratio of the price of one of the top selling car to the reported annual average salaried worker's full time gross pay in India is ~2.5 times ([ref](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2246009&reg=3&lang=1)). In comparison, that is ~0.5 times in Germany ([ref](https://www.destatis.de/EN/Themes/Labour/Earnings/Earnings-Earnings-Differences/Tables/liste-average-gross-monthly-earnings.html#56290)).
 
